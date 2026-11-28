@@ -228,10 +228,20 @@ function createServer(name) {
 // ---- Web sunucusu ----
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 1e5 });
+// Kalp atışı: oyun yüzünden bilgisayar bir an donsa da hemen "koptu" sayılmasın (varsayılan 25 sn + 20 sn)
+const io = new Server(server, { maxHttpBufferSize: 1e5, pingInterval: 20000, pingTimeout: 40000 });
 app.set('trust proxy', true);
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/healthz', (_req, res) => res.send('ok'));
+// Uygulama kapanırken gelen "çıktım" işareti (sendBeacon; gövde = devam anahtarı): kopma sanılıp bir dakika beklenmesin, hemen çıksın
+app.post('/api/bye', express.text({ type: '*/*', limit: 200 }), (req, res) => {
+  const s = sessions.get(String(req.body || '').trim());
+  if (s) {
+    if (s.socket && s.socket.connected) { s.socket.data.bye = true; s.socket.disconnect(true); }
+    else { const end = ends.get(s.user.id); if (end) end(); }
+  }
+  res.status(204).end();
+});
 
 // Yeni sunucu kurma. Kötüye kullanıma karşı: IP başına saatte 5, toplamda MAX_SERVERS.
 const createLog = new Map(); // ip -> [zaman]
@@ -662,7 +672,10 @@ function mediaGc(code, ch) {
 // Sonuç: relay[yayıncıId] = { izleyiciId: görüntüyü kimden alacağı }
 const ROOT = Math.max(1, Number(process.env.KULUBE_FANOUT_ROOT) || 3);
 const FAN = Math.max(1, Number(process.env.KULUBE_FANOUT) || 2);
-const voiceTs = new Map(); // socket.id -> ses kanalına giriş zamanı
+const voiceTs = new Map(); // kullanıcı kimliği -> ses kanalına giriş zamanı
+const sessions = new Map(); // devam anahtarı -> { user, socket, token, timer }: kısa kopmada aynı kişi olarak dönebilmek için
+const ends = new Map();     // bekleme süresindeki (bağlantısı kopmuş) kullanıcı kimliği -> hemen çıkaran işlev
+const GRACE = Number(process.env.KULUBE_GRACE_MS) || 60000; // kopan kişi bu kadar süre "hâlâ burada" sayılır
 function relayPlan(online) {
   const plan = {};
   for (const s of online) {
@@ -738,15 +751,35 @@ io.on('connection', (socket) => {
     member.name = socket.data.name; member.seen = Date.now();
     save(code);
   }
-  // activity: "şu an oynuyor" yazısı.  rec: ses kaydı yapıyor (kanaldakiler görsün diye).  roles: özel rol kimlikleri
-  const user = { id: socket.id, uid, server: code, name: socket.data.name, color: colorOf(srv, member, socket.data.name), admin: socket.data.admin,
-    role: roleOf(srv, member, socket.data.admin), roles: (member && member.roles) || [], perms: permsOf(srv, member, roleOf(srv, member, socket.data.admin)), av: (member && member.av) || null, status: 'online', activity: '',
-    voice: null, muted: false, deaf: false, forceMuted: false, forceDeaf: false, screen: null, screenQ: null, cam: null, rec: false, away: false };
-  users.set(socket.id, user);
+  // Kısa kopmadan dönüş: istemci önceki bağlantının devam anahtarını yollar. Kişi hâlâ kayıtlıysa (ya kopması daha fark edilmedi
+  // ya da bekleme süresindeyse) AYNI kişi olarak devam eder: aynı kimlik, aynı ses kanalı, aynı mikrofon/kulaklık durumu.
+  // Kimse onun çıktığını görmez, ses bağlantıları kapanmaz.
+  const want = String((socket.handshake.auth || {}).resume || '');
+  const prev = want && sessions.get(want);
+  let user, resumed = false;
+  if (prev && prev.user.uid === uid && prev.user.server === code && users.get(prev.user.id) === prev.user) {
+    sessions.delete(want);
+    clearTimeout(prev.timer); ends.delete(prev.user.id);
+    tokens.delete(prev.token);
+    if (prev.socket) { prev.socket.data.takenOver = true; prev.socket.disconnect(true); } // eski (ölü) bağlantı: temizlik yapmadan kapansın
+    user = prev.user; resumed = true;
+    socket.join(user.id); // kişiye gönderilenler (io.to(user.id)) artık bu bağlantıya gelsin
+  } else {
+    // Aynı kişinin bu sunucuda bekleme süresinde (kopmuş) eski bir kaydı varsa artık gerek yok: iki kez görünmesin
+    if (!guest) for (const u of [...users.values()]) if (u.uid === uid && u.server === code && ends.has(u.id)) ends.get(u.id)();
+    // activity: "şu an oynuyor" yazısı.  rec: ses kaydı yapıyor (kanaldakiler görsün diye).  roles: özel rol kimlikleri
+    user = { id: socket.id, uid, server: code, name: socket.data.name, color: colorOf(srv, member, socket.data.name), admin: socket.data.admin,
+      role: roleOf(srv, member, socket.data.admin), roles: (member && member.roles) || [], perms: permsOf(srv, member, roleOf(srv, member, socket.data.admin)), av: (member && member.av) || null, status: 'online', activity: '',
+      voice: null, muted: false, deaf: false, forceMuted: false, forceDeaf: false, screen: null, screenQ: null, cam: null, rec: false, away: false };
+    users.set(user.id, user);
+  }
   const token = crypto.randomBytes(16).toString('hex');
-  tokens.set(token, socket.id);
+  tokens.set(token, user.id);
+  const rkey = crypto.randomBytes(18).toString('hex');
+  const sess = { user, socket, token, timer: null };
+  if (!guest) sessions.set(rkey, sess);
   socket.join(room(code));
-  socket.emit('init', { me: user, code, upToken: token, maxFile: MAX_FILE, ...publicState(code) });
+  socket.emit('init', { me: user, code, upToken: token, maxFile: MAX_FILE, resume: guest ? '' : rkey, resumed, ...publicState(code) });
   socket.to(room(code)).emit('state', publicState(code));
   const update = () => broadcastState(code);
   const notice = (text) => socket.emit('notice', text);
@@ -1054,7 +1087,7 @@ io.on('connection', (socket) => {
     user.voice = channel;
     user.muted = false;
     user.screen = null; user.screenQ = null; user.cam = null; user.rec = false;
-    voiceTs.set(socket.id, Date.now());
+    voiceTs.set(user.id, Date.now());
     if (before && before !== channel) mediaGc(code, before);
     update();
     if (typeof cb === 'function') cb(others); // yeni gelen, odadakilerle bağlantıyı kendisi başlatır
@@ -1066,7 +1099,7 @@ io.on('connection', (socket) => {
     user.voice = null;
     user.muted = false;
     user.screen = null; user.screenQ = null; user.cam = null; user.rec = false;
-    voiceTs.delete(socket.id);
+    voiceTs.delete(user.id);
     mediaGc(code, before);
     update();
   });
@@ -1180,8 +1213,8 @@ io.on('connection', (socket) => {
 
   function throwOut(t, why) {
     io.to(t.id).emit('kicked', why);
-    const s = io.sockets.sockets.get(t.id);
-    if (s) s.disconnect(true);
+    for (const s of io.sockets.sockets.values()) if (s.rooms.has(t.id)) { s.data.kicked = true; s.disconnect(true); }
+    const end = ends.get(t.id); if (end) end(); // bağlantısı kopmuş, bekleme süresindeyse hemen çıkar
   }
   // Sesteki birini başka ses kanalına taşı (ses bağlantısını kişinin kendi uygulaması kurar; ona "şuraya geç" denir)
   socket.on('voiceMove', ({ id, channel } = {}) => {
@@ -1281,12 +1314,22 @@ io.on('connection', (socket) => {
     update();
   });
 
-  socket.on('disconnect', () => {
-    users.delete(socket.id); tokens.delete(token); voiceTs.delete(socket.id);
-    mediaGc(code, user.voice);
-    if (!guest) { if (G.users[uid]) G.users[uid].seen = Date.now(); if (!everywhere(uid).length) pushPresence(); }
-    if (member) { member.seen = Date.now(); save(code); }
-    update();
+  socket.on('disconnect', (reason) => {
+    if (socket.data.takenOver) return; // aynı kişi yeni bağlantıyla devam ediyor
+    const finish = () => {
+      clearTimeout(sess.timer); sessions.delete(rkey); ends.delete(user.id);
+      if (users.get(user.id) !== user) return;
+      users.delete(user.id); tokens.delete(token); voiceTs.delete(user.id);
+      mediaGc(code, user.voice);
+      if (!guest) { if (G.users[uid]) G.users[uid].seen = Date.now(); if (!everywhere(uid).length) pushPresence(); }
+      if (member) { member.seen = Date.now(); save(code); }
+      update();
+    };
+    // Kendi çıktı (uygulamayı kapattı, sunucu değiştirdi) ya da atıldı: hemen çık. İnternet koptu: bir süre bekle, dönerse hiç çıkmamış olur.
+    if (guest || socket.data.kicked || socket.data.bye || reason === 'client namespace disconnect' || reason === 'server namespace disconnect' || reason === 'server shutting down') return finish();
+    sess.socket = null;
+    sess.timer = setTimeout(finish, GRACE);
+    ends.set(user.id, finish);
   });
 });
 
