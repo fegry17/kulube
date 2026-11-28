@@ -262,6 +262,10 @@
   #set h4 { margin: 6px 0 -4px; font-size: 13px; color: var(--accent); font-weight: 600; border-top: 1px solid var(--line); padding-top: 12px; }
   #set .keyrow { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: 14px; }
   #set .keyrow .ghostb { min-width: 150px; font-size: 13px; }
+  #set .keyrow > span { flex: 1; }
+  #set .keyrow .keyclr { min-width: 0; padding: 4px 9px; color: var(--dim); }
+  #set .keyrow .keyclr:hover { color: var(--bad); border-color: var(--bad); }
+  #set .keyrow .keyclr[hidden] { display: none; }
   #chanDlg label.chk, #srvDlg label { font-size: 14px; display: flex; gap: 8px; align-items: center; }
   #chanDlg .ghostb, #srvDlg .ghostb { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; white-space: nowrap; }
   #chanDlg .ghostb:hover, #srvDlg .ghostb:hover { border-color: var(--dim); }
@@ -926,6 +930,18 @@ function connect(code, key) {
     const act = myActivity();
     if (act) prof.activity = act;
     if (prof.status || prof.avatar || prof.activity) sock.emit('profile', prof);
+    if (d.resume) sock.auth.resume = d.resume; // kopup yeniden bağlanırsak aynı kişi olarak devam etmek için
+    // Ses kanalındaydım ama sunucu beni tanımadı (sunucu yeniden başladı ya da bir dakikadan uzun koptum): aynı kanala geri gir
+    if (myVoice && !d.resumed) {
+      const r = { ch: myVoice, muted }; leaveVoice(true);
+      if (state.voiceChannels.includes(r.ch)) joinVoice(r.ch).then(() => {
+        if (myVoice !== r.ch || socket !== sock) return;
+        if (r.muted) { muted = true; sock.emit('voiceMute', true); }
+        if (deaf) sock.emit('voiceDeaf', true);
+        applyAudio(); renderVoiceBar();
+        toast('Bağlantı geri geldi, 🔊 ' + r.ch + ' kanalına yeniden girdin.');
+      });
+    }
   });
   sock.on('media', onMedia);
   sock.on('friends', loadFriends);
@@ -1004,11 +1020,24 @@ function connect(code, key) {
   sock.on('signal', onSignal);
   sock.on('sfx', onSfx);
 
-  sock.on('disconnect', () => {
-    if (myVoice) leaveVoice(true);
-    if (me) toast('Bağlantı koptu, yeniden bağlanılıyor…');
+  // Geçici kopma (internet gidip geldi): ses kanalından ÇIKMA. Arkadaşlarınla ses doğrudan akmaya devam eder; sunucu bizi
+  // bir dakika "hâlâ burada" sayar, yeniden bağlanınca devam anahtarıyla aynı kişi olarak sürer — kimse çıktığımızı görmez.
+  let dropTimer = null;
+  sock.on('disconnect', (reason) => {
+    const auto = reason !== 'io server disconnect' && reason !== 'io client disconnect'; // atılma/çıkma değil
+    if (!auto) { if (myVoice) leaveVoice(true); return; }
+    clearTimeout(dropTimer);
+    dropTimer = setTimeout(() => { if (!sock.connected && me) toast('Sunucu bağlantısı koptu, yeniden bağlanılıyor… (ses kanalından çıkmadın)'); }, 5000);
   });
 }
+
+// Uygulama kapanıyor / sayfa yenileniyor: sunucuya "çıktım" de ki bir dakika boyunca kanalda asılı kalmayalım
+function sayBye() {
+  try { if (socket && socket.auth && socket.auth.resume) navigator.sendBeacon('/api/bye', socket.auth.resume); } catch {} // kapanırken de gider
+  try { if (socket) socket.disconnect(); } catch {}
+}
+addEventListener('pagehide', sayBye);
+addEventListener('beforeunload', sayBye);
 
 let mentionRe = /(?!)/, avSig = '';
 function setState(s) {
@@ -1832,8 +1861,10 @@ const ESIK_SRC = `// Ses eşiği (nefes / hafif ses kesici) — AudioWorklet iş
 //  - ses düzeyi (dB), ortam gürültüsüne göre
 //  - perdelilik: sesli harflerde ses telleri titreşir, dalga kendini düzenli aralıkla (80–400 Hz) tekrar eder;
 //    nefes, hışırtı, üfleme ise gürültüdür, tekrar etmez. (Normalize öz-ilinti, 12 kHz'e indirilmiş sinyalde.)
-// Kapı ancak "yeterince yüksek VE perdeli" ses gelince açılır; açıkken konuşma sürdükçe (s, ş, f dahil) açık kalır,
-// sessizlikte 350 ms bekleyip yumuşakça kapanır.
+// Kapı ancak "yeterince yüksek VE üst üste iki ölçümde perdeli" ses gelince açılır. Ses ne kadar yüksek olursa olsun
+// perdesizse (mikrofona yakın nefes, üfleme) açılmaz. Açıkken son perdeli sesten sonra kısa bir süre (kelime sonu s, ş, f için)
+// açık kalır, sonra kapanır; böylece cümle arasında alınan nefes de gitmez. Çıkış 25 ms geciktirilir ki kapı açılırken
+// kelimenin başı kesilmesin.
 class KulubeEsik extends AudioWorkletProcessor {
   constructor(opts) {
     super();
@@ -1844,18 +1875,19 @@ class KulubeEsik extends AudioWorkletProcessor {
     this.lagMin = Math.round(this.dsr / 400); this.lagMax = Math.round(this.dsr / 80);
     this.win = Math.round(sr * 0.01);
     this.att = 1 - Math.exp(-1 / (sr * 0.003));
-    this.rel = 1 - Math.exp(-1 / (sr * 0.06));
-    this.holdN = 35;
+    this.rel = 1 - Math.exp(-1 / (sr * 0.04));
+    this.dl = new Float32Array(Math.round(sr * 0.025)); this.di = 0; // ileri bakış gecikmesi
     this.hpA = Math.exp(-2 * Math.PI * 70 / sr); this.hpX = 0; this.hpY = 0; // 70 Hz yüksek geçiren (üfleme gümbürtüsü)
     this.lp = 0; this.dc = 0;
     this.floor = -70; this.acc = 0; this.n = 0;
-    this.open = false; this.holdLeft = 0; this.gain = 0;
+    this.open = false; this.streak = 0; this.since = 99; this.gain = 0;
     this.port.onmessage = (e) => this.set(e.data || {});
   }
   set(o) {
-    const P = { hafif: [6, 0.35, -64], orta: [10, 0.45, -60], guclu: [14, 0.55, -54] };
+    // [ortamın kaç dB üstü, perdelilik sınırı, en düşük eşik dB, konuşma bitince açık kalma (×10 ms)]
+    const P = { hafif: [6, 0.4, -64, 28], orta: [10, 0.45, -60, 20], guclu: [14, 0.55, -54, 17] };
     const p = P[o.level] || P.orta;
-    this.offset = p[0]; this.rLimit = p[1]; this.minThr = p[2];
+    this.offset = p[0]; this.rLimit = p[1]; this.minThr = p[2]; this.tail = p[3];
   }
   pitchiness() {
     const b = this.buf, N = b.length, s = this.bi; // halka arabellek: en eski örnek s'de
@@ -1874,13 +1906,16 @@ class KulubeEsik extends AudioWorkletProcessor {
     const db = 10 * Math.log10(this.acc / this.n + 1e-12);
     if (db < this.floor) this.floor = db; else this.floor = Math.min(this.floor + 0.03, -35);
     const thr = Math.max(this.floor + this.offset, this.minThr);
-    let voiced = false;
-    if (db > thr && this.bfill >= this.buf.length) voiced = this.pitchiness() > this.rLimit;
-    const veryLoud = db > -16; // bağırma, kahkaha: tınıya bakmadan aç
-    if (voiced || veryLoud) { this.open = true; this.holdLeft = this.holdN; }
-    else if (this.open && db > thr - 4) this.holdLeft = Math.max(this.holdLeft, 15);
-    else if (this.holdLeft > 0) this.holdLeft--;
-    if (this.holdLeft <= 0) this.open = false;
+    let voiced = false, r = 0;
+    if (db > thr && this.bfill >= this.buf.length) { r = this.pitchiness(); voiced = r > this.rLimit; }
+    this.streak = voiced ? this.streak + 1 : 0;
+    if (voiced) { this.since = 0; this.low = db; } else { this.since++; this.low = Math.min(this.low, db); }
+    if (!this.open && (this.streak >= 2 || r > 0.8)) this.open = true; // tek ölçümlük rastlantı açmasın
+    // Konuşma bitti, ses sönükleşti, sonra perdesiz bir ses yeniden yükseliyor: bu kelime sonu değil, alınan nefes → kapat
+    // (en az 50 ms sürmeli: kelime içindeki p/t/k patlaması daha kısadır ve hemen ünlü gelir)
+    this.rise = (!voiced && this.since > 2 && db > this.low + 6) ? (this.rise || 0) + 1 : 0;
+    if (this.open && this.rise >= 5) this.open = false;
+    if (this.open && this.since > this.tail) this.open = false;
     this.r = voiced; this.acc = 0; this.n = 0;
   }
   process(inputs, outputs) {
@@ -1896,7 +1931,8 @@ class KulubeEsik extends AudioWorkletProcessor {
       if (++this.n >= this.win) this.decide();
       const target = this.open ? 1 : 0;
       this.gain += (target - this.gain) * (target > this.gain ? this.att : this.rel);
-      out[i] = x * this.gain;
+      const late = this.dl[this.di]; this.dl[this.di] = x; this.di = (this.di + 1) % this.dl.length;
+      out[i] = late * this.gain;
     }
     for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(out);
     return true;
@@ -2077,8 +2113,19 @@ function getPeer(id) {
     sortStreams(id);
     syncSends(); // bu bir yayınsa ve planda başkalarına aktarmam gerekiyorsa
   };
+  // Ses bağlantısı takılırsa (ağ değişti, Wi-Fi bir an gitti) kapatmak yerine yolu yeniden ara (ICE yeniden başlatma)
+  let iceTimer = null, restarts = 0;
+  const restart = () => {
+    if (peers.get(id) !== p || pc.signalingState === 'closed') return;
+    if (restarts++ >= 4) { toast('Bir arkadaşınla ses bağlantısı kurulamadı (ağ engeli olabilir).'); return; }
+    p.iceRestarts = restarts;
+    try { pc.restartIce(); } catch {}
+  };
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'failed') toast('Bir arkadaşınla ses bağlantısı kurulamadı (ağ engeli olabilir).');
+    const st = pc.connectionState;
+    if (st === 'connected') { restarts = 0; clearTimeout(iceTimer); iceTimer = null; }
+    else if (st === 'failed') { clearTimeout(iceTimer); iceTimer = null; restart(); }
+    else if (st === 'disconnected' && !iceTimer) iceTimer = setTimeout(() => { iceTimer = null; if (pc.connectionState === 'disconnected') restart(); }, 3000);
   };
   return p;
 }
@@ -3170,16 +3217,27 @@ function renderKeys() {
     b.textContent = capturing === k ? 'Bir tuşa bas…' : cfg[k] ? keyLabel(cfg[k]) : 'Tuş seç';
     b.classList.toggle('on', capturing === k);
     b.onclick = () => { capturing = capturing === k ? null : k; renderKeys(); };
+    // Atanmış tuşu kaldırma düğmesi (tuş düğmesinin hemen yanında; tuş yoksa gizli)
+    let x = b.nextElementSibling;
+    if (!x || !x.classList.contains('keyclr')) {
+      x = el('button', 'ghostb keyclr', '✕'); x.type = 'button'; x.title = 'Bu tuşu kaldır';
+      b.after(x);
+    }
+    x.hidden = !cfg[k] || capturing === k;
+    x.onclick = () => setKey(k, '');
   });
   const app = !!(window.kulubeApp && window.kulubeApp.setPttKey);
-  $('#keyHint').textContent = 'Değiştirmek için düğmeye tıkla, sonra tuşa bas (silmek için Esc). '
+  $('#keyHint').textContent = 'Değiştirmek için düğmeye tıkla, sonra tuşa bas. Kaldırmak için yanındaki ✕. '
     + (!app ? 'Bas-konuş tuşu bu sekme öndeyken çalışır; oyundayken de çalışması için masaüstü uygulamasını kullan.'
       : cfg.ptt && cfg.pttKey && !globalPtt ? 'Bu bas-konuş tuşu oyun içinde algılanamıyor, sadece Kulübe öndeyken çalışır; başka bir tuş seç.'
       : 'Bas-konuş tuşu ve mikrofon / kulaklık kısayolları Kulübe arka plandayken ve oyundayken de çalışır.');
 }
 function setKey(name, value) {
   for (const k of ['pttKey', 'kMute', 'kDeaf', 'kOverlay']) if (k !== name && value && cfg[k] === value) cfg[k] = ''; // aynı tuş iki işe atanmasın
-  cfg[name] = value; capturing = null; saveCfg(); renderKeys(); syncShortcuts(); syncPtt(); renderVoiceBar();
+  cfg[name] = value; capturing = null;
+  // Bas-konuş tuşu kaldırılınca bas-konuş da kapanır (tuşsuz bas-konuş mikrofonu hiç açmaz)
+  if (name === 'pttKey' && !value && cfg.ptt) { cfg.ptt = false; pttDown = false; $('#chkPtt').checked = false; applyAudio(); toast('Bas-konuş tuşu kaldırıldı; mikrofon artık sürekli açık (bas-konuş kapandı).'); }
+  saveCfg(); renderKeys(); syncShortcuts(); syncPtt(); renderVoiceBar();
 }
 $('#chkPtt').onchange = () => {
   cfg.ptt = $('#chkPtt').checked; pttDown = false; saveCfg(); applyAudio(); renderVoiceBar(); syncPtt();
