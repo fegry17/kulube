@@ -29,7 +29,7 @@
   :root[data-theme="gece"] { --bg: #000; --panel: #0a0c0d; --panel2: #14181a; --line: #22282b; --rail: #000; --stage: #000; --overlay: rgba(0,0,0,.9); --hover: rgba(255,255,255,.035); }
   :root[data-theme="acik"] { --bg: #f3f4f1; --panel: #fff; --panel2: #e9ece8; --line: #d3d8d3; --text: #1b2023; --dim: #5b666b; --ok: #16916b; --bad: #cc4b36;
     --rail: #e1e5e0; --stage: #d7dbd6; --hover: rgba(0,0,0,.035); --overlay: rgba(243,244,241,.92); --mention-fg: #2f66ad; color-scheme: light; }
-  :root[data-theme="acik"] .msg .wn, :root[data-theme="acik"] #findList .fh b, :root[data-theme="acik"] .vmember > span:not(.dot):not(.live):not(.mutedic):not(.sfxnote) { filter: brightness(.62) saturate(1.4); }
+  :root[data-theme="acik"] .msg .wn, :root[data-theme="acik"] #findList .fh b, :root[data-theme="acik"] .vmember > span:not(.dot):not(.live):not(.mutedic):not(.sfxnote):not(.qual) { filter: brightness(.62) saturate(1.4); }
   /* Vurgu rengi */
   :root[data-accent="mavi"] { --accent: #6aa8f0; --accent-ink: #0b1b2e; }
   :root[data-accent="yesil"] { --accent: #5fcf8f; --accent-ink: #0a2416; }
@@ -120,7 +120,15 @@
   #stage[hidden] { display: none; }
   .tile { position: relative; flex: 1; min-width: 0; background: #000; border-radius: 8px; overflow: hidden; display: grid; place-items: center; cursor: pointer; }
   .tile video { width: 100%; height: 100%; max-height: 58vh; object-fit: contain; display: block; }
-  .tile:fullscreen video { max-height: none; }
+  .tile.fs video { max-height: none; }
+  #news { width: min(480px, calc(100vw - 32px)); }
+  #newsList { max-height: 60vh; overflow-y: auto; display: grid; gap: 14px; }
+  #newsList h4 { margin: 0 0 4px; font-size: 14px; } #newsList h4 small { color: var(--dim); font-weight: 400; margin-left: 6px; }
+  #newsList ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; }
+  #newsList .new h4 { color: var(--accent); }
+  .tile.ownhid { cursor: default; display: flex; flex-direction: column; gap: 8px; justify-content: center; align-items: center; text-align: center; padding: 18px; background: var(--panel2); color: var(--dim); font-size: 13px; min-height: 120px; max-width: 420px; }
+  .tile.ownhid b { color: var(--text); font-size: 14px; }
+  .tile.ownhid .ghostb { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
   .tile .lbl { position: absolute; left: 8px; bottom: 8px; font-size: 12px; background: rgba(0,0,0,.65); padding: 2px 8px; border-radius: 4px; pointer-events: none; }
 
   #msgs { flex: 1; overflow-y: auto; padding: 12px 16px 4px; min-height: 0; }
@@ -276,7 +284,7 @@
   /* Kamera: kırpma yok, ekran genişliğine şişirilmez (düşük çözünürlüklü kamera büyütülünce kare kare görünür) */
   .tile.cam { flex: 0 1 640px; max-width: 640px; aspect-ratio: 16 / 9; }
   .tile.cam video { object-fit: contain; max-height: 100%; }
-  .tile.cam:fullscreen { max-width: none; aspect-ratio: auto; }
+  .tile.cam.fs { max-width: none; aspect-ratio: auto; }
 
   /* Mesaj arama */
   #q { margin-left: auto; width: 210px; padding: 6px 10px; font-size: 13.5px; font-weight: 400; background: var(--panel2); }
@@ -315,6 +323,8 @@
   #sfxPanel input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--accent); }
   #sfxPanel .ghostb { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
   #sfxPanel .ghostb:hover { border-color: var(--dim); }
+  .vmember .qual { font-size: 10px; letter-spacing: -1px; font-family: monospace; line-height: 1; cursor: help; }
+  .vmember .qual.good { color: var(--ok, #3fb37f); } .vmember .qual.mid { color: #e0b341; } .vmember .qual.bad { color: var(--bad, #e0624a); }
   .vmember .sfxnote { margin-left: auto; font-size: 13px; animation: pop 1.8s forwards; }
   .vmember .sfxnote + .live, .vmember .sfxnote + .mutedic { margin-left: 4px; }
   @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 15% { transform: scale(1.2); opacity: 1; } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -343,14 +353,19 @@
   .tvol input { width: 80px; padding: 0; border: 0; background: none; accent-color: var(--accent); }
   .tfs { position: absolute; right: 8px; top: 8px; background: rgba(0,0,0,.65); color: #fff; border: 0; border-radius: 4px; padding: 4px 10px; font-size: 13px; cursor: pointer; opacity: .85; transition: opacity .2s; }
   .tfs:hover { opacity: 1; background: rgba(0,0,0,.85); }
-  .tile:fullscreen { border-radius: 0; cursor: default; }
-  .tile:fullscreen .lbl, .tile:fullscreen .tvol, .tile:fullscreen .tfs { transition: opacity .3s; }
-  .tile:fullscreen.idle { cursor: none; }
-  .tile:fullscreen.idle .lbl, .tile:fullscreen.idle .tvol, .tile:fullscreen.idle .tfs { opacity: 0; pointer-events: none; }
-  .tile:fullscreen .lbl { font-size: 14px; left: 16px; bottom: 16px; }
-  .tile:fullscreen .tvol { right: 16px; bottom: 16px; font-size: 14px; }
-  .tile:fullscreen .tvol input { width: 140px; }
-  .tile:fullscreen .tfs { right: 16px; top: 16px; font-size: 14px; }
+  .tile.fs { border-radius: 0; cursor: default; }
+  /* iPhone / iPad (ana ekran uygulaması): gerçek tam ekran yoksa yayın sayfanın içinde tüm ekranı kaplar */
+  .tile.pseudofs { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh; height: 100dvh; max-width: none !important; max-height: none; aspect-ratio: auto !important; flex: none; background: #000;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .tile.pseudofs video { max-height: none; height: 100%; }
+  body.pseudofs-on { overflow: hidden; }
+  .tile.fs .lbl, .tile.fs .tvol, .tile.fs .tfs { transition: opacity .3s; }
+  .tile.fs.idle { cursor: none; }
+  .tile.fs.idle .lbl, .tile.fs.idle .tvol, .tile.fs.idle .tfs { opacity: 0; pointer-events: none; }
+  .tile.fs .lbl { font-size: 14px; left: 16px; bottom: 16px; }
+  .tile.fs .tvol { right: 16px; bottom: 16px; font-size: 14px; }
+  .tile.fs .tvol input { width: 140px; }
+  .tile.fs .tfs { right: 16px; top: 16px; font-size: 14px; }
   #mResults { display: grid; gap: 4px; max-height: 280px; overflow-y: auto; }
   #mResults[hidden] { display: none; }
   #mResults button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 4px 6px; border-radius: 6px; width: 100%; }
@@ -786,7 +801,16 @@
       <p class="hint" id="usageHint"></p>
       <button id="usageRefresh" class="ghostb" type="button">Yenile</button>
     </div>
-    <div class="row"><button id="setClose" class="btn" type="button">Kapat</button></div>
+    <p class="hint" id="verLine"></p>
+    <div class="row"><button id="btnNews" class="ghostb" type="button">Yenilikler</button><button id="setClose" class="btn" type="button">Kapat</button></div>
+  </div>
+</dialog>
+
+<dialog id="news">
+  <div class="col">
+    <h3>Kulübe'de yenilikler</h3>
+    <div id="newsList"></div>
+    <div class="row"><button id="newsClose" class="btn" type="button">Tamam</button></div>
   </div>
 </dialog>
 
@@ -824,7 +848,16 @@ let active = localStorage.getItem('kulube-active') || '';   // bağlı olunan su
 const oldLogin = JSON.parse(localStorage.getItem('kulube') || 'null'); // eski tek odalı sürümden geçiş
 if (oldLogin && oldLogin.code && !servers.length) { servers = [{ code: oldLogin.code, name: 'Kulübe', adminKey: oldLogin.adminKey }]; myName ||= oldLogin.name || ''; }
 localStorage.removeItem('kulube');
-const volumes = JSON.parse(localStorage.getItem('kulube-vol') || '{}'); // isim -> ses düzeyi (1 = %100)
+const volumes = JSON.parse(localStorage.getItem('kulube-vol') || '{}'); // kişi -> ses düzeyi (1 = %100)
+// Kişi başına ses düzeyi kalıcı kimlikle saklanır ('u:' + uid): isim değişse de, uygulama kapanıp açılsa da korunur.
+// Eski kayıtlar isimle tutuluyordu; okurken onlara da bakılır, ilk değişiklikte kimliğe taşınır.
+const volKey = (u) => (u && u.uid && u.uid[0] !== 'g' ? 'u:' + u.uid : (u && u.name) || '');
+const volOf = (u) => (u ? volumes[volKey(u)] ?? volumes[u.name] ?? 1 : 1);
+function setVolOf(u, v, prefix = '') {
+  const k = prefix + volKey(u); delete volumes[prefix + u.name];
+  if (v === 1) delete volumes[k]; else volumes[k] = v;
+  try { localStorage.setItem('kulube-vol', JSON.stringify(volumes)); } catch {}
+}
 const entryOf = (code) => servers.find((s) => s.code === code);
 // Kalıcı kimlik: bu cihazda duran gizli anahtar (roller, yasaklar, özel mesajlar ve "kendi mesajım" buna bağlı)
 let idKey = localStorage.getItem('kulube-kimlik');
@@ -919,6 +952,7 @@ function connect(code, key) {
     $('#app').hidden = false;
     renderMe();
     if (switched) { current = null; unread.clear(); dms = []; pending.length = 0; renderPending(); }
+    if (!newsChecked) { newsChecked = true; maybeNews(); }
     openChannel(current && (isDm(current) || state.textChannels.includes(current)) ? current : state.textChannels[0]);
     render(); updateBadge();
     sock.emit('dmList', (l) => { for (const d of l) if (!dms.some((x) => x.uid === d.uid)) dms.push(d); renderChannels(); });
@@ -1032,6 +1066,48 @@ function connect(code, key) {
 }
 
 // Uygulama kapanıyor / sayfa yenileniyor: sunucuya "çıktım" de ki bir dakika boyunca kanalda asılı kalmayalım
+// ---------- Sürüm ve yenilikler ----------
+// Arayüz sürümü (bu dosya); masaüstü uygulamasının kendi sürümü tarayıcı kimliğinden okunur.
+// Yeni sürüm yayınlarken: SURUM'u artır, YENILIKLER'in başına kısa ve sade maddeler ekle.
+const SURUM = '1.6.14';
+let newsChecked = false;
+const wasUser = servers.length > 0; // sayfa açılırken kayıtlı sunucusu var mıydı (yeni kurulan kişiye yenilik gösterme)
+const YENILIKLER = [
+  { v: '1.6.14', t: 'Aralık 2026', l: ['iPad ve iPhone\'da yayın artık tam ekran izlenebiliyor (yayının üstündeki "⛶ Tam ekran" düğmesi).'] },
+  { v: '1.6.13', t: 'Kasım 2026', l: [
+    'Kulaklık ya da mikrofon çıkıp takılınca, laptop prizden çekilince ses artık kendiliğinden geri geliyor.',
+    'Ses kanalında herkesin yanında bağlantı çubukları var: yeşil iyi, sarı idare eder, kırmızı kötü. Üstüne gelince gecikmeyi görürsün.',
+    'Tüm ekranını yayınlarken kendi önizlemen gizleniyor; iç içe ayna görüntüsü olmuyor.',
+    'Birinin sesini kıstıysan o kişi ismini değiştirse de ayarın korunuyor.',
+    'Bu pencere: her güncellemede neyin değiştiğini buradan görürsün (Ayarlar → Yenilikler).'] },
+  { v: '1.6.12', t: 'Kasım 2026', l: [
+    'İnternet bir anlığına gidince ses kanalından düşmüyorsun; konuşma kesilmeden devam ediyor.',
+    'İki kişi arasındaki ses takılırsa uygulama kendisi onarıyor.'] },
+  { v: '1.6.10', t: 'Kasım 2026', l: ['Mikrofona yakın konuşurken nefes sesi çok daha iyi kesiliyor; kelime başları kesilmiyor.'] },
+  { v: '1.6.9', t: 'Kasım 2026', l: ['Ayarlar\'daki kısayolların yanında ✕ var: atanmış tuşu kaldırabilirsin.'] },
+  { v: '1.6.8', t: 'Kasım 2026', l: ['Mikrofon/kulaklık açıp kapatınca kısa bir ses çalıyor.', 'Oyundayken (pencere arkadayken) uygulama daha az iş yapıyor, oyun kasmıyor.'] },
+];
+const appVer = (navigator.userAgent.match(/Kul[uü]be\/(\d+(?:\.\d+)+)/i) || [])[1] || '';
+function newerThan(a, b) { const x = a.split('.').map(Number), y = (b || '0').split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+function openNews(since) {
+  const box = $('#newsList'); box.replaceChildren();
+  for (const n of YENILIKLER) {
+    const d = el('div', since && newerThan(n.v, since) ? 'new' : ''), h = el('h4', '', 'Sürüm ' + n.v);
+    h.append(el('small', '', n.t)); const ul = el('ul'); for (const x of n.l) ul.append(el('li', '', x));
+    d.append(h, ul); box.append(d);
+  }
+  if (!$('#news').open) $('#news').showModal();
+}
+// Güncellemeden sonra ilk açılışta yenilikleri bir kez göster (ilk kez kurana gösterme)
+function maybeNews() {
+  let seen = null; try { seen = localStorage.getItem('kulube-surum'); } catch {}
+  try { localStorage.setItem('kulube-surum', SURUM); } catch {}
+  if (seen === SURUM) return;
+  if (seen ? newerThan(SURUM, seen) : wasUser) setTimeout(() => openNews(seen || '1.6.12'), 800);
+}
+$('#newsClose').onclick = () => $('#news').close();
+$('#btnNews').onclick = () => openNews('');
+
 function sayBye() {
   try { if (socket && socket.auth && socket.auth.resume) navigator.sendBeacon('/api/bye', socket.auth.resume); } catch {} // kapanırken de gider
   try { if (socket) socket.disconnect(); } catch {}
@@ -1239,6 +1315,7 @@ function renderChannels() {
       r.dataset.uid = u.id; r.title = 'Ses düzeyi ve işlemler için tıkla';
       r.onclick = () => openUser(u.id);
       r.append(avatar(u), el('span', '', u.name));
+      if (c === myVoice && peers.has(u.id)) r.append(qualityEl(u.id));
       if (u.rec) { const d = el('span', 'recdot', '● KAYIT'); d.title = 'Ses kaydı yapıyor'; r.append(d); }
       if (u.screen) r.append(el('span', 'live', 'CANLI'));
       const locked = u.forceMuted || u.forceDeaf || u.chMuted;
@@ -1963,6 +2040,7 @@ async function denoise(raw) {
       last.connect(gate); last = gate;
     }
     last.connect(dst);
+    ctx.onstatechange = () => { if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {}); };
     await ctx.resume();
     const out = dst.stream; out._raw = raw; out._ns = { ctx, node, gate };
     return out;
@@ -1980,11 +2058,28 @@ function stopStream(s) {
   if (s._raw) s._raw.getTracks().forEach((t) => t.stop());
   if (s._ns) { try { s._ns.node && s._ns.node.destroy(); } catch {} s._ns.ctx.close().catch(() => {}); }
 }
-function applySink(media) { if (cfg.spk && media.setSinkId) media.setSinkId(cfg.spk).catch(() => {}); }
+// Kullanılan hoparlör: seçilen cihaz takılıysa o, çıkarıldıysa (spkNow = '') Windows'un varsayılanı
+let spkNow = null;
+const curSpk = () => (spkNow ?? cfg.spk) || '';
+function applySink(media) {
+  if (!media || !media.setSinkId) return;
+  const id = curSpk();
+  if (id || media.sinkId) media.setSinkId(id).catch(() => {});
+}
+function reapplySinks() {
+  for (const p of peers.values()) applySink(p.audio);
+  for (const t of tiles.values()) applySink(t.el.querySelector('video'));
+  applySink(monitor);
+  if (audioCtx && audioCtx.setSinkId) audioCtx.setSinkId(curSpk()).catch(() => {});
+}
 function ensureCtx() {
-  audioCtx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    // Ses aygıtı değişince / Windows sesi bir an durdurunca ses motoru askıya alınabilir: sesteysek hemen geri aç
+    audioCtx.onstatechange = () => { if (myVoice && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) audioCtx.resume().catch(() => {}); };
+  }
   audioCtx.resume();
-  if (cfg.spk && audioCtx.setSinkId) audioCtx.setSinkId(cfg.spk).catch(() => {});
+  if (curSpk() && audioCtx.setSinkId) audioCtx.setSinkId(curSpk()).catch(() => {});
   return audioCtx;
 }
 
@@ -1996,7 +2091,7 @@ function applyAudio() {
   const iDeaf = deaf || me.forceDeaf;
   for (const [id, p] of peers) {
     const u = userById(id); if (!u) continue;
-    const vol = volumes[u.name] ?? 1, silent = iDeaf || u.forceMuted || u.chMuted;
+    const vol = volOf(u), silent = iDeaf || u.forceMuted || u.chMuted;
     if (vol > 1 && p.micStream && audioCtx) {
       if (!p.gain) {
         p.boostSrc = audioCtx.createMediaStreamSource(p.micStream);
@@ -2009,7 +2104,7 @@ function applyAudio() {
       p.audio.muted = silent; p.audio.volume = Math.min(1, vol);
     }
   }
-  for (const t of tiles.values()) { const v = t.el.querySelector('video'); if (!v.dataset.self) v.muted = iDeaf; }
+  for (const t of tiles.values()) { const v = t.el.querySelector('video'); if (v && !v.dataset.self) v.muted = iDeaf; }
   applyMediaVol();
 }
 function dropBoost(p) {
@@ -2040,7 +2135,7 @@ async function joinVoice(ch) {
   if (myVoice === ch) return;
   if (myVoice) leaveVoice();
   if (!navigator.mediaDevices?.getUserMedia) { toast('Sesli sohbet için sayfa https veya localhost üzerinden açılmalı.'); return; }
-  try { localStream = await getMic(); }
+  try { localStream = await getMic(); watchMic(localStream); }
   catch { toast('Mikrofona erişilemedi. Tarayıcıdan mikrofon izni ver.'); return; }
   myVoice = ch; muted = false; voiceAcked = false; pttDown = false;
   ensureCtx();
@@ -2200,7 +2295,7 @@ async function startShare() {
   // Güvenlik: ses izi "kendi sesim hariç" değilse (ya da ses hiç istenmediyse) at; yankıya asla izin verme
   s.getAudioTracks().forEach((t) => { const set = t.getSettings ? t.getSettings() : {}; if (!audio || set.restrictOwnAudio === false) { s.removeTrack(t); t.stop(); } });
   if (s.getAudioTracks().length) toast('Yayın sesli: bilgisayarının sesi gidiyor, Kulübe\'deki konuşmalar hariç.');
-  screenStream = s;
+  screenStream = s; showOwnPrev = false;
   s.getVideoTracks()[0].onended = () => stopShare(); // tarayıcının "paylaşımı durdur" düğmesi
   socket.emit('voiceScreen', s.id, cfg.q);          // izleyiciler bu kimlikle yayını tanır; plan gelince gönderim başlar
   render();
@@ -2322,34 +2417,63 @@ function stopCam(silent) {
 }
 
 // --- Yayını tam ekran izleme: düğme, tıklama, Esc ile çıkış; tam ekranda fare durunca düğmeler ve imleç gizlenir ---
+// iPad/iPhone: Safari eski adlarla (webkit…) çalışır; iPhone'da ve ana ekrana eklenmiş uygulamada sayfa öğesi tam ekran
+// yapılamaz → o zaman yayın sayfanın içinde ekranı kaplayacak şekilde büyütülür ("sayfa içi tam ekran").
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || document.querySelector('.tile.pseudofs') || null;
+function exitFull() {
+  const p = document.querySelector('.tile.pseudofs');
+  if (p) { p.classList.remove('pseudofs'); document.body.classList.remove('pseudofs-on'); onFullChange(); return; }
+  const x = document.exitFullscreen || document.webkitExitFullscreen;
+  if (x) { try { Promise.resolve(x.call(document)).catch(() => {}); } catch {} }
+}
+function pseudoFull(tile) { tile.classList.add('pseudofs'); document.body.classList.add('pseudofs-on'); onFullChange(); }
 function toggleFull(tile) {
-  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+  if (fsEl()) { exitFull(); return; }
   const go = tile.requestFullscreen || tile.webkitRequestFullscreen;
-  if (go) Promise.resolve(go.call(tile)).catch(() => toast('Tam ekran açılamadı'));
+  if (!go) { pseudoFull(tile); return; }
+  try {
+    const r = go.call(tile);
+    if (r && r.catch) r.catch(() => pseudoFull(tile));
+    else setTimeout(() => { if (!fsEl()) pseudoFull(tile); }, 400); // eski Safari söz (promise) döndürmez
+  } catch { pseudoFull(tile); }
 }
 let fullIdleTimer = 0;
 function wakeTile(tile) {
   tile.classList.remove('idle'); clearTimeout(fullIdleTimer);
-  if (document.fullscreenElement === tile) fullIdleTimer = setTimeout(() => tile.classList.add('idle'), 2500);
+  if (fsEl() === tile) fullIdleTimer = setTimeout(() => tile.classList.add('idle'), 2500);
 }
-document.addEventListener('fullscreenchange', () => {
-  const f = document.fullscreenElement;
+function onFullChange() {
+  const f = fsEl();
   for (const t of tiles.values()) {
+    const on = f === t.el; t.el.classList.toggle('fs', on);
     const b = t.el.querySelector('.tfs'); if (!b) continue;
-    const on = f === t.el; b.textContent = on ? '✕ Tam ekrandan çık (Esc)' : '⛶ Tam ekran';
+    b.textContent = on ? (t.el.classList.contains('pseudofs') || !matchMedia('(pointer:fine)').matches ? '✕ Tam ekrandan çık' : '✕ Tam ekrandan çık (Esc)') : '⛶ Tam ekran';
     if (!on) t.el.classList.remove('idle');
   }
   if (f && f.classList.contains('tile')) wakeTile(f);
-});
+}
+document.addEventListener('fullscreenchange', onFullChange);
+document.addEventListener('webkitfullscreenchange', onFullChange);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.tile.pseudofs')) exitFull(); });
 
+// Tüm ekran mı paylaşılıyor (pencere değil)? O zaman kendi önizlemem ekranda görünür ve iç içe "ayna" görüntüsü oluşur.
+function isWholeScreen(s) {
+  const t = s && s.getVideoTracks()[0]; if (!t) return false;
+  const set = t.getSettings ? t.getSettings() : {};
+  return set.displaySurface ? set.displaySurface === 'monitor' : /^(screen[:\s]|entire screen|tüm ekran|ekran \d)/i.test(t.label || '');
+}
+let showOwnPrev = false; // "önizlemeyi göster"e basıldı mı (her yeni yayında sıfırlanır)
 function renderStage() {
   const want = new Map();
-  if (screenStream) want.set('me', { stream: screenStream, label: 'Senin yayının', self: true });
+  if (screenStream) {
+    if (isWholeScreen(screenStream) && !showOwnPrev) want.set('me-hid', { stream: screenStream, label: 'Senin yayının', self: true, hidden: true });
+    else want.set('me', { stream: screenStream, label: 'Senin yayının', self: true });
+  }
   if (camStream) want.set('me-cam', { stream: camStream, label: 'Kameran', self: true, cam: true });
   for (const u of state.users) {
     if (!u.screen || u.id === me.id || u.voice !== myVoice) continue;
     const st = recvScreen(u);
-    if (st) want.set(u.id, { stream: st, label: u.name + ' yayında' });
+    if (st) want.set(u.id, { stream: st, label: u.name + ' yayında', who: u });
   }
   for (const [id, p] of peers) {
     const u = userById(id);
@@ -2360,22 +2484,33 @@ function renderStage() {
   }
   for (const [k, w] of want) {
     if (tiles.has(k)) continue;
+    if (w.hidden) { // tüm ekran yayınında kendi önizlemem yerine kısa bir bilgi kutusu
+      const tile = el('div', 'tile ownhid');
+      const b = el('button', 'ghostb', 'Önizlemeyi göster'); b.type = 'button';
+      b.onclick = () => { showOwnPrev = true; renderStage(); };
+      tile.append(el('b', '', '🔴 Tüm ekranını yayınlıyorsun'), el('span', '', 'İç içe ayna görüntüsü olmasın diye kendi önizlemen gizlendi. Arkadaşların yayını normal görüyor.'), b);
+      $('#stage').append(tile); tiles.set(k, { el: tile, stream: w.stream });
+      continue;
+    }
     const tile = el('div', 'tile' + (w.cam ? ' cam' : '')); tile.title = 'Tam ekran için tıkla';
     const v = el('video'); v.autoplay = true; v.playsInline = true; v.muted = !!w.self || deaf || !!me.forceDeaf; v.dataset.self = w.self ? '1' : '';
     v.srcObject = w.stream; applySink(v); v.play().catch(() => {});
     const lbl = el('span', 'lbl', w.label);
     v.onresize = () => { lbl.textContent = w.label + ' · ' + v.videoWidth + '×' + v.videoHeight; };
-    tile.onclick = () => toggleFull(tile);
+    // Dokunmatikte: tam ekranda düğmeler gizliyse ilk dokunuş sadece onları geri getirir (yanlışlıkla çıkılmasın)
+    tile.onclick = () => { if (fsEl() === tile && tile.classList.contains('idle')) { wakeTile(tile); return; } toggleFull(tile); };
+    tile.addEventListener('touchstart', () => { if (fsEl() === tile && !tile.classList.contains('idle')) wakeTile(tile); }, { passive: true });
     const fs = el('button', 'tfs', '⛶ Tam ekran'); fs.type = 'button';
     fs.onclick = (e) => { e.stopPropagation(); toggleFull(tile); };
     tile.onmousemove = () => wakeTile(tile);
     tile.append(v, lbl, fs);
     if (!w.self && !w.cam) { // yayının sesi: kişiye özel ses düzeyi (sadece bende değişir)
-      const key = 'yayin:' + w.label, box = el('label', 'tvol'), rng = el('input'); rng.type = 'range'; rng.min = 0; rng.max = 100;
-      rng.value = Math.round((volumes[key] ?? 1) * 100); v.volume = Math.min(1, volumes[key] ?? 1);
+      const who = w.who || { name: w.label }, start = volumes['yayin:' + volKey(who)] ?? volumes['yayin:' + w.label] ?? 1;
+      const box = el('label', 'tvol'), rng = el('input'); rng.type = 'range'; rng.min = 0; rng.max = 100;
+      rng.value = Math.round(start * 100); v.volume = Math.min(1, start);
       box.title = 'Bu yayının sesi (sadece sende değişir)'; box.append('🔊', rng);
       box.onclick = (e) => e.stopPropagation();
-      rng.oninput = () => { const x = Number(rng.value) / 100; v.volume = x; if (x === 1) delete volumes[key]; else volumes[key] = x; localStorage.setItem('kulube-vol', JSON.stringify(volumes)); };
+      rng.oninput = () => { const x = Number(rng.value) / 100; v.volume = x; delete volumes['yayin:' + w.label]; setVolOf(who, x, 'yayin:'); };
       const show = () => { box.hidden = !w.stream.getAudioTracks().length; };
       show(); w.stream.addEventListener('addtrack', show); w.stream.addEventListener('removetrack', show);
       tile.append(box);
@@ -2416,22 +2551,52 @@ setInterval(async () => {
   if (!myVoice || !peers.size) { $('#vbLag').textContent = ''; return; }
   if (document.hidden) return; // pencere arkadayken ölçmeye gerek yok (oyunda boşuna iş yapmasın)
   let worst = null;
-  for (const p of peers.values()) {
+  for (const [id, p] of peers) {
     try {
-      let rtt = null, jb = 0;
-      (await p.pc.getStats()).forEach((s) => {
-        if (s.type === 'candidate-pair' && s.nominated && s.currentRoundTripTime != null) rtt = s.currentRoundTripTime * 1000;
-        if (s.type === 'inbound-rtp' && s.kind === 'audio' && s.jitterBufferEmittedCount) {
-          const prev = p.jbPrev[s.id];
-          p.jbPrev[s.id] = { d: s.jitterBufferDelay, n: s.jitterBufferEmittedCount };
-          if (prev && s.jitterBufferEmittedCount > prev.n) jb = Math.max(jb, ((s.jitterBufferDelay - prev.d) / (s.jitterBufferEmittedCount - prev.n)) * 1000);
+      let rtt = null, jb = 0, pair = null, lost = 0, got = 0;
+      const stats = await p.pc.getStats();
+      stats.forEach((s) => {
+        if (s.type === 'candidate-pair' && s.nominated && s.currentRoundTripTime != null) { rtt = s.currentRoundTripTime * 1000; pair = s; }
+        if (s.type === 'inbound-rtp' && s.kind === 'audio') {
+          lost += s.packetsLost || 0; got += s.packetsReceived || 0;
+          if (s.jitterBufferEmittedCount) {
+            const prev = p.jbPrev[s.id];
+            p.jbPrev[s.id] = { d: s.jitterBufferDelay, n: s.jitterBufferEmittedCount };
+            if (prev && s.jitterBufferEmittedCount > prev.n) jb = Math.max(jb, ((s.jitterBufferDelay - prev.d) / (s.jitterBufferEmittedCount - prev.n)) * 1000);
+          }
         }
       });
       if (rtt != null) worst = Math.max(worst ?? 0, rtt / 2 + jb);
+      // Bağlantı kalitesi: son ölçümden bu yana kaybolan ses paketi oranı + gecikme + aktarma sunucusundan mı geçiyor
+      const d = p.lossPrev ? { lost: lost - p.lossPrev.lost, got: got - p.lossPrev.got } : null;
+      p.lossPrev = { lost, got };
+      const loss = d && d.lost + d.got > 0 ? Math.max(0, d.lost) / (d.lost + d.got) * 100 : 0;
+      const cand = (cid) => cid && stats.get(cid);
+      const relay = !!pair && [cand(pair.localCandidateId), cand(pair.remoteCandidateId)].some((c) => c && c.candidateType === 'relay');
+      p.q = rtt == null ? null : { rtt: Math.round(rtt / 2 + jb), loss: Math.round(loss * 10) / 10, relay, level: rtt / 2 + jb > 250 || loss > 8 ? 'bad' : rtt / 2 + jb > 120 || loss > 2 ? 'mid' : 'good' };
+      showQuality(id);
     } catch {}
   }
   $('#vbLag').textContent = worst == null ? '' : 'Ses gecikmesi ≈ ' + Math.round(worst) + ' ms';
 }, 2000);
+// Ses kanalında herkesin yanında küçük çubuklar: yeşil iyi, sarı idare eder, kırmızı kötü bağlantı (benimle o kişi arasında)
+function qualityEl(id) {
+  const p = peers.get(id), q = p && p.q, s = el('span', 'qual');
+  if (!q) return s;
+  s.classList.add(q.level);
+  s.textContent = q.level === 'good' ? '▂▄▆' : q.level === 'mid' ? '▂▄' : '▂';
+  s.title = 'Bağlantı: ' + (q.level === 'good' ? 'iyi' : q.level === 'mid' ? 'idare eder' : 'kötü') + ' · gecikme ≈ ' + q.rtt + ' ms · kayıp %' + q.loss +
+    (q.relay ? ' · aktarma sunucusu üzerinden (doğrudan bağlanamadınız)' : ' · doğrudan');
+  if (q.relay) s.textContent += '↻';
+  return s;
+}
+function showQuality(id) {
+  const row = document.querySelector('.vmember[data-uid="' + CSS.escape(id) + '"]');
+  if (!row) return;
+  const old = row.querySelector('.qual'), fresh = qualityEl(id);
+  if (old) { if (old.textContent !== fresh.textContent || old.title !== fresh.title) old.replaceWith(fresh); }
+  else row.children[1]?.after(fresh);
+}
 
 $('#btnMute').onclick = () => {
   if (me.chMuted && !me.forceMuted) { toast('Bu kanalda sadece yetkililer konuşabilir.'); return; }
@@ -2504,7 +2669,7 @@ function onSfx({ sound, from, name }) {
     row.children[1].after(n); setTimeout(() => n.remove(), 1900);
   }
   const mine = from === (me && me.id);
-  if (deaf || (me && me.forceDeaf) || (!mine && (!cfg.sfxOn || (volumes[name] ?? 1) === 0))) return;
+  if (deaf || (me && me.forceDeaf) || (!mine && (!cfg.sfxOn || volOf(userById(from) || { name }) === 0))) return;
   if (key) { if (SFX[key]) try { playBuiltin(key); } catch {} return; }
   const a = new Audio('/f/' + encodeURIComponent(sound) + '/ses'); a.volume = Math.min(1, cfg.sfxVol); applySink(a);
   a.play().catch(() => {}); setTimeout(() => a.pause(), 10000);
@@ -2604,7 +2769,7 @@ function fillUser() {
   $('#usrFriend').hidden = self || guest; $('#usrFriend').disabled = !!fr && fr.state !== 'in';
   $('#usrFriend').textContent = !fr ? 'Arkadaş ekle' : fr.state === 'ok' ? 'Arkadaşsınız ✓' : fr.state === 'out' ? 'İstek gönderildi' : 'Arkadaşlık isteğini kabul et';
   $('#usrVolBox').hidden = self || !online;
-  const vol = Math.round((volumes[u.name] ?? 1) * 100);
+  const vol = Math.round(volOf(u) * 100);
   if (document.activeElement !== $('#usrVol')) $('#usrVol').value = vol;
   $('#usrVolTxt').textContent = '%' + $('#usrVol').value;
   // Yetkili bölümü: kurucu herkese, yardımcı yönetici sadece üyelere (ve kendine) işlem yapabilir
@@ -2679,8 +2844,7 @@ activity();
 $('#usrVol').oninput = () => {
   const u = userById(usrId); if (!u) return;
   const v = Number($('#usrVol').value) / 100;
-  if (v === 1) delete volumes[u.name]; else volumes[u.name] = v;
-  localStorage.setItem('kulube-vol', JSON.stringify(volumes));
+  setVolOf(u, v);
   $('#usrVolTxt').textContent = '%' + $('#usrVol').value;
   if (v > 1) ensureCtx();
   applyAudio();
@@ -3053,6 +3217,7 @@ function loadUsage() {
 $('#usageRefresh').onclick = loadUsage;
 
 async function openSettings() {
+  $('#verLine').textContent = 'Kulübe ' + SURUM + (appVer ? ' · masaüstü uygulaması ' + appVer : '');
   $('#chkNs').checked = cfg.ns; $('#chkRnn').checked = cfg.rnn; $('#selGate').value = cfg.gate;
   $('#overlayRow').hidden = !(window.kulubeApp && window.kulubeApp.setOverlay); $('#chkOverlay').checked = cfg.overlay;
   $('#chkPtt').checked = cfg.ptt;
@@ -3099,18 +3264,74 @@ async function fillDevices() {
   fill($('#selCam'), 'videoinput', cfg.cam);
 }
 
+// Sesteyken mikrofonu bağlantıyı koparmadan yenisiyle değiştirir (ayar değişti ya da mikrofon gidip geldi)
+async function swapMic() {
+  if (!localStream) return true;
+  let fresh;
+  try { fresh = await getMic(); } catch { return false; }
+  if (!localStream) { stopStream(fresh); return true; }
+  const track = fresh.getAudioTracks()[0];
+  if (!track) { stopStream(fresh); return false; }
+  track.enabled = false;
+  try { for (const p of peers.values()) if (p.micSender) await p.micSender.replaceTrack(track); }
+  catch { stopStream(fresh); return false; }
+  stopStream(localStream);
+  localStream = fresh; watchMic(fresh); watchLevel(me.id, localStream); recSync(); applyAudio();
+  return true;
+}
+// Mikrofon aniden giderse (kablo çıktı, laptop prizden çekilince ses sürücüsü yeniden başladı, Windows aygıtı değiştirdi)
+// sesten çıkmadan yeniden bağlanır; aygıt hemen gelmezse birkaç kez dener.
+const micRaw = (s) => s && (s._raw || s).getAudioTracks()[0];
+const micDead = () => { const t = micRaw(localStream); return !!localStream && (!t || t.readyState === 'ended'); };
+let micFixing = false;
+async function recoverMic(say) {
+  if (micFixing || !localStream) return;
+  micFixing = true;
+  try {
+    for (let i = 0; i < 10 && localStream; i++) {
+      if (await swapMic()) { if (say) toast('Mikrofon yeniden bağlandı.'); return; }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+    if (localStream) toast('Mikrofona ulaşılamıyor. Takılı olduğundan emin ol ya da Ayarlar\'dan başka mikrofon seç.');
+  } finally { micFixing = false; }
+}
+function watchMic(s) {
+  const t = micRaw(s);
+  if (t) t.addEventListener('ended', () => { if (s === localStream) setTimeout(() => recoverMic(true), 400); });
+}
+setInterval(() => { if (myVoice && micDead()) recoverMic(true); }, 4000); // olay kaçarsa diye yedek kontrol
+
+// Aygıt takıldı / çıkarıldı / Windows varsayılanı değişti
+let devTimer = null;
+navigator.mediaDevices?.addEventListener?.('devicechange', () => { clearTimeout(devTimer); devTimer = setTimeout(onDevices, 700); });
+async function onDevices() {
+  const devs = await navigator.mediaDevices.enumerateDevices().catch(() => null);
+  if (!devs) return;
+  // Hoparlör / kulaklık: seçilen çıkarıldıysa varsayılana geç, geri takılınca ona dön
+  const outs = devs.filter((d) => d.kind === 'audiooutput').map((d) => d.deviceId);
+  const spk = cfg.spk && outs.includes(cfg.spk) ? cfg.spk : '';
+  if (spk !== curSpk()) {
+    spkNow = spk; reapplySinks();
+    if (myVoice) toast(spk ? 'Seçtiğin kulaklık/hoparlör geri geldi, ses oraya veriliyor.' : 'Seçtiğin kulaklık/hoparlör çıkarıldı; ses varsayılan hoparlörden geliyor.');
+  } else if (!spk) reapplySinks(); // varsayılan aygıt değişmiş olabilir
+  if (audioCtx && audioCtx.state !== 'running' && myVoice) audioCtx.resume().catch(() => {});
+  // Mikrofon: koptuysa ya da seçilen/varsayılan mikrofon değiştiyse yeniden bağlan
+  if (localStream) {
+    const t = micRaw(localStream), now = t && t.getSettings ? t.getSettings() : {};
+    const ins = devs.filter((d) => d.kind === 'audioinput');
+    const chosenBack = cfg.mic && ins.some((d) => d.deviceId === cfg.mic) && now.deviceId !== cfg.mic; // seçilen mikrofon geri takıldı
+    const def = ins.find((d) => d.deviceId === 'default');
+    const defMoved = !cfg.mic && def && now.groupId && def.groupId && def.groupId !== now.groupId; // Windows varsayılan mikrofonu değişti
+    if (micDead()) recoverMic(true);
+    else if (chosenBack || defMoved) swapMic().then((ok) => ok && toast('Mikrofon değişti, yenisine geçildi.'));
+  }
+  if ($('#set').open) fillDevices();
+}
+
 // Mikrofon ayarı değişince: sesteysek bağlantıyı koparmadan yeni mikrofona geç
 async function micChanged() {
   saveCfg();
-  if (localStream) {
-    try {
-      const fresh = await getMic(), track = fresh.getAudioTracks()[0];
-      track.enabled = false;
-      for (const p of peers.values()) await p.micSender.replaceTrack(track);
-      stopStream(localStream);
-      localStream = fresh; watchLevel(me.id, localStream); recSync(); applyAudio();
-    } catch { toast('Bu mikrofona geçilemedi.'); }
-  }
+  if (localStream && !(await swapMic())) toast('Bu mikrofona geçilemedi.');
   if ($('#set').open) await startTest();
 }
 $('#selMic').onchange = () => { cfg.mic = $('#selMic').value; micChanged(); };
@@ -3125,10 +3346,7 @@ $('#selGate').onchange = () => {
 };
 $('#selSpk').onchange = () => {
   cfg.spk = $('#selSpk').value; saveCfg();
-  const sink = (m) => m.setSinkId && m.setSinkId(cfg.spk || '').catch(() => {});
-  for (const p of peers.values()) sink(p.audio);
-  for (const t of tiles.values()) sink(t.el.querySelector('video'));
-  sink(monitor);
+  spkNow = null; reapplySinks();
 };
 
 $('#btnMon').onclick = () => {
@@ -3143,7 +3361,7 @@ $('#btnMon').onclick = () => {
 
 $('#btnBeep').onclick = async () => {
   const ctx = ensureCtx();
-  if (ctx.setSinkId) await ctx.setSinkId(cfg.spk || '').catch(() => {});
+  if (ctx.setSinkId) await ctx.setSinkId(curSpk()).catch(() => {});
   [523, 659, 784].forEach((f, i) => {
     const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * 0.22;
     o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
