@@ -378,7 +378,59 @@
   /* 1.4.0: ortak oynatıcı, roller, denetim kaydı, bağlantı testi */
   #media { flex: none; border-bottom: 1px solid var(--line); background: var(--panel); padding: 8px 12px; display: grid; gap: 8px; max-height: 70%; overflow-y: auto; }
   #media[hidden] { display: none; }
-  #mediaVideo { aspect-ratio: 16 / 9; width: 100%; max-height: 46vh; background: #000; border-radius: 8px; overflow: hidden; margin: 0 auto; }
+  /* Kart oyunları */
+  #game { flex: none; border-bottom: 1px solid var(--line); background: var(--panel); padding: 10px 12px; display: grid; gap: 10px; max-height: 72%; overflow-y: auto; }
+  #game[hidden] { display: none; }
+  .ghead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ghead .gchips { color: var(--accent); font-weight: 700; }
+  .ghead .sp { flex: 1; }
+  .ghead button, .gctl button, .gpick button { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .ghead button:hover, .gctl button:hover { border-color: var(--dim); }
+  .gfelt { background: #1d5c3f; color: #f3f3ee; border-radius: 14px; padding: 12px; display: grid; gap: 12px; }
+  .grow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .card { display: inline-grid; place-items: center; width: 42px; height: 58px; border-radius: 7px; background: #fbfaf6; color: #1b1b1b; font-weight: 700; font-size: 17px; box-shadow: 0 2px 4px rgba(0,0,0,.35); flex: none; }
+  .card.red { color: #c8312b; }
+  .card.back { background: repeating-linear-gradient(45deg, #a8322b 0 6px, #8e2a24 6px 12px); border: 3px solid #fbfaf6; }
+  .card.empty { background: rgba(0,0,0,.18); box-shadow: none; }
+  .gseats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .gseat { background: rgba(0,0,0,.22); border-radius: 10px; padding: 8px; display: grid; gap: 6px; font-size: 13.5px; align-content: start; }
+  .gseat.turn { box-shadow: 0 0 0 2px var(--accent); }
+  .gseat.fold { opacity: .55; }
+  .gseat .cards { display: flex; gap: 4px; flex-wrap: wrap; min-height: 47px; }
+  .gseat .card { width: 34px; height: 47px; font-size: 14px; }
+  .gfelt .gnote { font-size: 13px; color: rgba(255,255,255,.8); }
+  .gwin { color: #8ff0bd; font-weight: 600; } .glose { color: #ffb3a6; }
+  .gctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .gctl input { width: 120px; }
+  .gctl .btn { border: 0; }
+  .gpick { display: flex; gap: 10px; flex-wrap: wrap; }
+  .gpick button { flex: 1; min-width: 160px; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: left; }
+  .gpick button:hover { border-color: var(--accent); }
+  .gpick small { display: block; font-weight: 400; color: var(--dim); font-size: 13px; margin-top: 2px; }
+  /* 101 Okey */
+  .tile { display: inline-grid; place-items: center; width: 34px; height: 46px; background: #f7f3e8; border-radius: 6px; font-weight: 800; font-size: 18px; box-shadow: 0 2px 0 #cfc6ad, 0 3px 5px rgba(0,0,0,.3); user-select: none; -webkit-user-select: none; flex: none; position: relative; }
+  .tile.sm { width: 26px; height: 35px; font-size: 14px; }
+  .tile.wild::after { content: '★'; position: absolute; top: 0; right: 2px; font-size: 9px; color: #2a8a4a; }
+  .tile.sel { transform: translateY(-7px); box-shadow: 0 0 0 3px var(--accent), 0 3px 5px rgba(0,0,0,.3); }
+  .tile.new { outline: 2px dashed #3fbf7f; outline-offset: 1px; }
+  .tile.took { outline: 2px solid #ffb02e; outline-offset: 1px; }
+  .tile.drag { z-index: 5; opacity: .85; cursor: grabbing; }
+  .rack { display: flex; flex-wrap: wrap; gap: 5px; background: #7a4f2a; padding: 10px 8px 8px; border-radius: 10px; min-height: 64px; align-content: flex-start; }
+  .rack .tile { touch-action: none; cursor: grab; }
+  .okmelds { display: flex; flex-wrap: wrap; gap: 8px; }
+  .okmeld { display: flex; gap: 2px; padding: 4px; border-radius: 8px; background: rgba(0,0,0,.22); align-items: center; }
+  .okmeld.can { cursor: pointer; box-shadow: 0 0 0 2px var(--accent); }
+  .okmeld .who { font-size: 11px; color: rgba(255,255,255,.7); margin-right: 3px; }
+  .okstage { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .okstage .okmeld { background: rgba(255,255,255,.08); border: 1px dashed var(--line); }
+  .okstage .bad { color: #ffb3a6; font-size: 12px; } .okstage .val { font-size: 12px; color: var(--dim); }
+  .okstage button { border: 0; background: none; color: var(--dim); padding: 0 4px; font-size: 15px; }
+  .okscorebox { overflow-x: auto; }
+  .okscore { border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+  .okscore th, .okscore td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; white-space: nowrap; }
+  .okscore th { color: var(--dim); font-weight: 600; }
+  .okscore td:first-child { text-align: left; }
+  .okscore .tot { font-weight: 700; }  #mediaVideo { aspect-ratio: 16 / 9; width: 100%; max-height: 46vh; background: #000; border-radius: 8px; overflow: hidden; margin: 0 auto; }
   #mediaVideo iframe, #mediaVideo > div { width: 100%; height: 100%; border: 0; display: block; }
   #media.mini #mediaVideo, #media.audio #mediaVideo { height: 0; aspect-ratio: auto; max-height: 0; }
   #media.mini #mAdd, #media.mini #mQueue, #media.mini #mSeekRow, #media.mini .mfull { display: none; }
@@ -520,6 +572,7 @@
       </div>
       <div class="row">
         <button id="btnMedia" title="Kanaldaki herkesle aynı anda YouTube videosu izle ya da müzik sırası yap">Birlikte izle / Müzik</button>
+        <button id="btnGame" title="Kanaldakilerle çipli oyun oyna: blackjack, poker, 101 okey">Oyunlar</button>
       </div>
       <div class="row">
         <button id="btnClip" title="Son 30 saniyenin sesini klip olarak açık yazı kanalına gönderir">Klip (30 sn)</button>
@@ -560,6 +613,7 @@
       <div id="mResults" hidden></div>
       <div id="mQueue"></div>
     </div>
+    <div id="game" hidden></div>
     <div id="msgs"></div>
     <div id="typing"></div>
     <div id="compose">
@@ -617,6 +671,10 @@
       <div id="usrRenameBox" class="col">
         <label for="usrNew">Yetkili: ismini değiştir</label>
         <div class="row"><input id="usrNew" maxlength="20" autocomplete="off"><button id="usrRename" class="ghostb" type="button">Değiştir</button></div>
+      </div>
+      <div id="usrChipBox" class="col">
+        <label for="usrChipN">Kurucu: çip ver ya da al <b id="usrChipTxt"></b></label>
+        <div class="row"><input id="usrChipN" type="number" min="1" step="1" inputmode="numeric" placeholder="Kaç çip?"><button id="usrChipGive" class="ghostb" type="button">Ver</button><button id="usrChipTake" class="ghostb" type="button">Al</button></div>
       </div>
       <div id="usrMoveBox" class="row"><select id="usrMoveSel"></select><button id="usrMove" class="ghostb" type="button">Bu kanala taşı</button></div>
       <button id="usrMic" class="ghostb" type="button"></button>
@@ -825,6 +883,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 let socket = null, me = null, inviteCode = '';
 let state = { textChannels: [], voiceChannels: [], users: [], members: [], perms: {}, relay: {}, sounds: [], roles: [], roleNames: {} };
 let current = null;            // açık yazı kanalı
+let gameSt = null, gameOpen = false, gameTimer = null; // ses kanalındaki kart masası (sunucunun gönderdiği görünüm)
 let lastMsg = null;            // gruplama için son gösterilen mesaj
 const unread = new Map();      // kanal -> { n, mention }  (okunmamış mesaj ve etiket sayısı)
 let dms = [];                  // özel mesajlaştığım kişiler: [{ uid, name }]
@@ -928,7 +987,7 @@ function connect(code, key) {
   if (myVoice) leaveVoice(true);
   if (socket) { socket.removeAllListeners(); socket.close(); }
   const known = entryOf(code);
-  const sock = socket = io({ auth: { name: myName, code, key: idKey, adminKey: key || (known && known.adminKey) }, forceNew: true });
+  const sock = socket = io({ auth: { name: myName, code, key: idKey, adminKey: key || (known && known.adminKey), mobile: matchMedia('(hover: none)').matches }, forceNew: true });
   let joined = false;
 
   sock.on('connect_error', (err) => {
@@ -978,6 +1037,7 @@ function connect(code, key) {
     }
   });
   sock.on('media', onMedia);
+  sock.on('game', (g) => { const was = gameSt; gameSt = g; if (g && !was) gameOpen = true; renderVoiceBar(); renderGame(); });
   sock.on('friends', loadFriends);
   sock.on('moved', ({ channel, by }) => { if (!myVoice || myVoice === channel) return; toast(by + ' seni 🔊 ' + channel + ' kanalına taşıdı.'); joinVoice(channel); });
   loadFriends();
@@ -1069,10 +1129,24 @@ function connect(code, key) {
 // ---------- Sürüm ve yenilikler ----------
 // Arayüz sürümü (bu dosya); masaüstü uygulamasının kendi sürümü tarayıcı kimliğinden okunur.
 // Yeni sürüm yayınlarken: SURUM'u artır, YENILIKLER'in başına kısa ve sade maddeler ekle.
-const SURUM = '1.6.14';
+const SURUM = '1.6.18';
 let newsChecked = false;
 const wasUser = servers.length > 0; // sayfa açılırken kayıtlı sunucusu var mıydı (yeni kurulan kişiye yenilik gösterme)
 const YENILIKLER = [
+  { v: '1.6.18', t: 'Aralık 2026', l: [
+    'Ses kanalında 101 Okey (2–4 kişi, çipsiz): el sayısını seçin, her elin puanını Kulübe tutar, eller bitince en az puanlı kazanır.',
+    'Eli bitirenden 101 silinir; okey atarak ya da elden bitirince 202. O zaman diğerlerinin cezası da katlanır.',
+    'Cezalar tabloya yazılır: işlek taş atan 101, attığı taşı aldırıp açtıran seride taşın 10, çiftte 20 katı, masadaki okeyini aldıran 101.',
+    'Taşları sürükleyerek diz, perlerini ayır, 101 (ya da 5 çift) olunca elini aç; elindeki gerçek taşla masadaki okeyi alabilirsin.'] },
+  { v: '1.6.17', t: 'Aralık 2026', l: [
+    'Ses kanalında oyun: Blackjack ve Poker (Texas Hold\'em). Ses çubuğundaki Oyunlar düğmesiyle masa aç, kanaldakiler oturup birlikte oynasın.',
+    'Herkes 1.000 çiple başlıyor. Çipler sanal; çip vermek ve almak sadece kurucunun elinde (kişinin profilinden).',
+    'Telefonda Denetim Merkezi\'ne ya da başka uygulamaya geçip dönünce kamera da kendiliğinden geri açılıyor.'] },
+  { v: '1.6.16', t: 'Aralık 2026', l: [
+    'Telefon ve iPad\'de sese girince Kulübe artık bir sesli görüşme gibi davranıyor: kilit ekranında "Kulübe — kanal" görünüyor.',
+    'Başka sekmeye ya da uygulamaya geçip dönünce ses, mikrofon ve bağlantı kendiliğinden düzeliyor.',
+    'Telefonda kısa süre başka uygulamaya geçince kanaldan düşmüyorsun (3 dakikaya kadar).'] },
+  { v: '1.6.15', t: 'Aralık 2026', l: ['Bazen ses kanallarına tıklayınca hiçbir şey olmuyordu; düzeltildi. Bağlantı koparsa uygulama kendisi yeniden bağlanıyor, mikrofon takılırsa ne olduğunu söylüyor.'] },
   { v: '1.6.14', t: 'Aralık 2026', l: ['iPad ve iPhone\'da yayın artık tam ekran izlenebiliyor (yayının üstündeki "⛶ Tam ekran" düğmesi).'] },
   { v: '1.6.13', t: 'Kasım 2026', l: [
     'Kulaklık ya da mikrofon çıkıp takılınca, laptop prizden çekilince ses artık kendiliğinden geri geliyor.',
@@ -1108,12 +1182,28 @@ function maybeNews() {
 $('#newsClose').onclick = () => $('#news').close();
 $('#btnNews').onclick = () => openNews('');
 
-function sayBye() {
+// Sadece sayfa gerçekten kapanırken "çıktım" de. (beforeunload kullanılmıyor: o olay sayfa kapanmadan da gelebiliyor,
+// o zaman bağlantı kesilip bir daha kurulmuyordu ve ses kanallarına tıklamak hiçbir şey yapmıyordu.)
+function sayBye(e) {
+  if (e && e.persisted) return; // sayfa önbelleğe alınıyor, kapanmıyor
   try { if (socket && socket.auth && socket.auth.resume) navigator.sendBeacon('/api/bye', socket.auth.resume); } catch {} // kapanırken de gider
   try { if (socket) socket.disconnect(); } catch {}
 }
 addEventListener('pagehide', sayBye);
-addEventListener('beforeunload', sayBye);
+// Bağlantı bir şekilde kapalı kaldıysa (kendiliğinden yeniden denemiyorsa) yeniden bağlan
+function wakeSocket() { if (me && socket && !socket.connected && !socket.active) { try { socket.connect(); } catch {} } }
+addEventListener('pageshow', wakeSocket);
+addEventListener('focus', wakeSocket);
+addEventListener('online', wakeSocket);
+setInterval(wakeSocket, 3000);
+// Bir işlem takılırsa sonsuza kadar bekleme
+function withTimeout(p, ms, onLate) {
+  let done = false;
+  return Promise.race([
+    p.then((v) => { if (done && onLate) onLate(v); done = true; return v; }, (e) => { done = true; throw e; }),
+    new Promise((_r, rej) => setTimeout(() => { if (!done) { done = true; rej(new Error('zaman aşımı')); } }, ms)),
+  ]);
+}
 
 let mentionRe = /(?!)/, avSig = '';
 function setState(s) {
@@ -1210,7 +1300,7 @@ $('#rnSave').onclick = () => { socket.emit('roleNames', { owner: $('#rnOwner').v
 const ACTS = { 'at': 'sunucudan attı:', 'yasakla': 'yasakladı:', 'yasak-kaldir': 'yasağını kaldırdı:', 'sustur': 'mikrofonunu kapattı:', 'sustur-kaldir': 'mikrofonunu açtı:',
   'sagir': 'kulaklığını kapattı:', 'sagir-kaldir': 'kulaklığını açtı:', 'isim': 'ismini değiştirdi:', 'yardimci-yap': 'yardımcı yönetici yaptı:', 'yardimci-al': 'yardımcı yöneticilikten aldı:',
   'kanal-ekle': 'kanal ekledi:', 'kanal-ad': 'kanalın adını değiştirdi:', 'kanal-sil': 'kanalı sildi:', 'kanal-izin': 'kanal iznini değiştirdi:', 'mesaj-sil': 'mesajını sildi:',
-  'sunucu-ad': 'sunucunun adını değiştirdi:', 'rol-ekle': 'rol ekledi:', 'rol-duzenle': 'rolü düzenledi:', 'rol-sil': 'rolü sildi:', 'rol-adlari': 'hazır rol adlarını değiştirdi', 'rol-ver': 'rollerini değiştirdi:' };
+  'sunucu-ad': 'sunucunun adını değiştirdi:', 'rol-ekle': 'rol ekledi:', 'rol-duzenle': 'rolü düzenledi:', 'rol-sil': 'rolü sildi:', 'rol-adlari': 'hazır rol adlarını değiştirdi', 'rol-ver': 'rollerini değiştirdi:', 'cip-ver': 'çip verdi:', 'cip-al': 'çip aldı:' };
 function fillAudit() {
   socket.emit('audit', (list) => {
     const box = $('#auditList'); box.replaceChildren();
@@ -1458,7 +1548,10 @@ function renderVoiceBar() {
   $('#btnRec').classList.toggle('off', !!recorder);
   $('#btnMedia').classList.toggle('on', !!(mediaSt && mediaSt.cur));
   $('#btnMedia').textContent = mediaSt && mediaSt.cur ? '♪ ' + (mediaSt.playing ? 'Oynuyor' : 'Duraklatıldı') + ' · paneli aç/kapat' : 'Birlikte izle / Müzik';
+  $('#btnGame').classList.toggle('on', !!gameSt);
+  $('#btnGame').textContent = gameSt ? '🃏 ' + GAME_TR[gameSt.kind].replace(/ \(.*/, '') + ' masası' : 'Oyunlar';
   renderRelayInfo();
+  if (gameOpen || gameSt) renderGame();
 }
 
 // ---------- Yazılı sohbet ----------
@@ -2049,7 +2142,8 @@ async function denoise(raw) {
 async function getMic() {
   const raw = await rawMic();
   if (!cfg.rnn && cfg.gate === 'kapali') return raw;
-  try { return await denoise(raw); }
+  // gürültü engelleme açılırken takılırsa (ses motoru askıda kalırsa) beklemeden normal mikrofonla devam et
+  try { return await withTimeout(denoise(raw), 5000, (late) => { if (late !== raw) { late.getTracks().forEach((t) => t.stop()); if (late._ns) late._ns.ctx.close().catch(() => {}); } }); }
   catch (err) { console.warn('gürültü engelleme açılamadı', err); if (!nsWarned) { nsWarned = true; toast('Gelişmiş gürültü engelleme açılamadı; mikrofon normal haliyle kullanılıyor.'); } return raw; }
 }
 function stopStream(s) {
@@ -2124,20 +2218,37 @@ const QUALS = {
 if (!QUALS[cfg.q]) cfg.q = '1080p30';
 let SCREEN = QUALS[cfg.q];
 const CAM = { width: 1280, height: 720, fps: 30, maxBitrate: 2500000 };
-let camStream = null, voiceAcked = false;
+let camStream = null, voiceAcked = false, camAuto = false;
 const peers = new Map();   // kullanıcı id -> { pc, audio, chain, polite, makingOffer, ignoreOffer, micSender, out, camSenders, streams, camStream, micStream }
 let localStream = null, screenStream = null, myVoice = null, muted = false, deaf = false;
 let audioCtx = null;
 const meters = new Map();  // id -> { analyser, src, buf }
 const tiles = new Map();   // yayın kutuları: anahtar -> { el, stream }
 
+let joiningVoice = null;
 async function joinVoice(ch) {
-  if (myVoice === ch) return;
+  if (myVoice === ch || joiningVoice === ch) return;
+  if (!socket || !socket.connected) {
+    wakeSocket();
+    toast('Sunucuya bağlanılıyor… Birkaç saniye sonra tekrar tıkla.');
+    return;
+  }
   if (myVoice) leaveVoice();
   if (!navigator.mediaDevices?.getUserMedia) { toast('Sesli sohbet için sayfa https veya localhost üzerinden açılmalı.'); return; }
-  try { localStream = await getMic(); watchMic(localStream); }
-  catch { toast('Mikrofona erişilemedi. Tarayıcıdan mikrofon izni ver.'); return; }
-  myVoice = ch; muted = false; voiceAcked = false; pttDown = false;
+  joiningVoice = ch;
+  let mic;
+  try { mic = await withTimeout(getMic(), 15000, (late) => stopStream(late)); }
+  catch (err) {
+    joiningVoice = null;
+    toast(err && err.message === 'zaman aşımı' ? 'Mikrofon açılamadı (cevap vermiyor). Mikrofonu çıkarıp tak ya da Ayarlar\'dan başka mikrofon seç.' : 'Mikrofona erişilemedi. Mikrofon iznini ve takılı olduğunu kontrol et.');
+    return;
+  }
+  if (joiningVoice !== ch) { stopStream(mic); return; } // bu arada başka kanala tıklandı
+  joiningVoice = null;
+  if (myVoice) leaveVoice();
+  localStream = mic; watchMic(localStream);
+  myVoice = ch;
+  callMode(true); muted = false; voiceAcked = false; pttDown = false;
   ensureCtx();
   watchLevel(me.id, localStream);
   recSync();
@@ -2149,6 +2260,14 @@ async function joinVoice(ch) {
   if (myVoice !== ch) return;
   // Yeni gelen, odadakilerle bağlantıyı başlatır (getPeer içindeki onnegotiationneeded teklifi yollar)
   socket.emit('voiceJoin', ch, (ids) => { voiceAcked = true; voiceSet = new Set(ids); chime(true); ids.forEach(getPeer); });
+  const retry = !joinVoice.retried;
+  joinVoice.retried = false;
+  setTimeout(() => {
+    if (myVoice !== ch || voiceAcked) return;
+    if (!retry) { toast('Sunucu cevap vermiyor. Kulübe menüsünden "Yenile" de ya da uygulamayı kapatıp aç.'); return; }
+    toast('Sunucu cevap vermedi, kanala yeniden giriliyor…'); leaveVoice(true); wakeSocket();
+    setTimeout(() => { joinVoice.retried = true; joinVoice(ch); }, 1500);
+  }, 10000);
   keepAwake(true);
 }
 
@@ -2158,12 +2277,15 @@ function leaveVoice(silent) {
   voiceSet = null;
   if (screenStream) stopShare(true);
   if (camStream) stopCam(true);
+  camAuto = false;
   voiceAcked = false; pttDown = false;
   for (const id of [...peers.keys()]) closePeer(id);
   stopStream(localStream);
   localStream = null; myVoice = null; muted = false;
+  callMode(false);
   if (recorder) recorder.stop();
   recSync(); mediaSt = null; mediaOpen = false; syncMedia(); renderMedia();
+  gameSt = null; gameOpen = false; renderGame();
   unwatch(me.id); speaking.clear();
   $('#vbLag').textContent = '';
   if (!silent) socket.emit('voiceLeave');
@@ -2395,7 +2517,8 @@ async function startCam() {
   camStream = s;
   // "detail": bağlantı zayıflarsa tarayıcı çözünürlüğü değil kare hızını düşürür (yüz kare kare olmaz)
   try { s.getVideoTracks()[0].contentHint = 'detail'; } catch {}
-  s.getVideoTracks()[0].onended = () => stopCam();
+  // Telefon/iPad uygulama arka plana gidince kamerayı kendisi kapatır: kapanırsa dönünce yeniden aç
+  s.getVideoTracks()[0].onended = () => { const away = document.visibilityState !== 'visible' || touchUi(); stopCam(); if (away && myVoice) camAuto = true; };
   socket.emit('voiceCam', s.id);
   for (const p of peers.values()) addCamTo(p);
   render();
@@ -2602,7 +2725,7 @@ $('#btnMute').onclick = () => {
   if (me.chMuted && !me.forceMuted) { toast('Bu kanalda sadece yetkililer konuşabilir.'); return; }
   if (me.forceMuted) { toast('Mikrofonunu yönetici kapattı; sadece yönetici açabilir.'); return; }
   muted = !muted;
-  socket.emit('voiceMute', muted); applyAudio(); renderVoiceBar();
+  socket.emit('voiceMute', muted); applyAudio(); renderVoiceBar(); callMic();
   cue(muted ? 'micOff' : 'micOn');
 };
 $('#btnDeaf').onclick = () => {
@@ -2778,6 +2901,9 @@ function fillUser() {
   const pRename = below && can('rename') && online, pMute = below && can('mute') && online && !self, pKick = below && can('kick') && online && !self, pBan = below && can('ban') && !self && !guest;
   $('#usrAdmin').hidden = !(pRename || pMute || pKick || pBan || me.role === 'owner' || (below && can('move') && !self && online && u.voice));
   $('#usrRenameBox').hidden = !pRename;
+  // Çip: sadece kurucu verir/alır (yardımcı yönetici dahil başka kimse göremez)
+  $('#usrChipBox').hidden = me.role !== 'owner' || guest;
+  $('#usrChipTxt').textContent = '(şu an ' + chipFmt(u.chips) + ' çip)';
   if (document.activeElement !== $('#usrNew')) $('#usrNew').value = u.name;
   $('#usrMic').hidden = $('#usrEar').hidden = !pMute; $('#usrKick').hidden = !pKick;
   // Seste başka kanala taşıma: kişi bir ses kanalındaysa ve başka kanal varsa
@@ -2799,6 +2925,15 @@ $('#usrMove').onclick = () => { const t = usrTarget(); if (t && $('#usrMoveSel')
 $('#usrDm').onclick = () => { const t = usrTarget(); if (t) { $('#usr').close(); openDm(t.u.uid); } };
 $('#usrKick').onclick = () => { const t = usrTarget(); if (t && confirm(t.u.name + ' sunucudan çıkarılsın mı? Davet koduyla yeniden girebilir.')) { socket.emit('kick', { id: t.u.id }); $('#usr').close(); } };
 $('#usrBan').onclick = () => { const t = usrTarget(); if (t && confirm(t.u.name + ' yasaklansın mı? Yasağı kaldırana kadar bu sunucuya giremez.')) { socket.emit('ban', { uid: t.u.uid }); $('#usr').close(); } };
+const chipSend = (sign) => {
+  const t = usrTarget(), n = Math.floor(Number($('#usrChipN').value));
+  if (!t || !(n > 0)) return toast('Kaç çip olduğunu yaz.');
+  socket.emit('chipsGive', { uid: t.u.uid, amount: sign * n });
+  toast(t.u.name + (sign > 0 ? ' kişisine ' + chipFmt(n) + ' çip verildi.' : ' kişisinden ' + chipFmt(n) + ' çip alındı.'));
+  $('#usrChipN').value = '';
+};
+$('#usrChipGive').onclick = () => chipSend(1);
+$('#usrChipTake').onclick = () => chipSend(-1);
 $('#usrRole').onclick = () => { const t = usrTarget(); if (t) socket.emit('setRole', { uid: t.u.uid, role: t.u.role === 'mod' ? 'member' : 'mod' }); };
 
 // Kendi profilim: resim (cihazda saklanır, girdiğim her sunucuya gönderilir) ve durum
@@ -2858,7 +2993,7 @@ $('#usrEar').onclick = () => { const u = userById(usrId); if (u) socket.emit('ad
 $('#usrClose').onclick = () => $('#usr').close();
 $('#btnLeave').onclick = () => leaveVoice();
 $('#btnShare').onclick = () => (screenStream ? stopShare() : startShare());
-$('#btnCam').onclick = () => (camStream ? stopCam() : startCam());
+$('#btnCam').onclick = () => { camAuto = false; return camStream ? stopCam() : startCam(); };
 
 // ---------- Birlikte izleme / müzik sırası ----------
 // Sunucu sadece "hangi video, nerede, oynuyor mu" bilgisini eşitler; herkes videoyu kendi bilgisayarında YouTube'dan oynatır.
@@ -2953,6 +3088,306 @@ setInterval(() => {
   $('#mTime').textContent = clock(t) + (d ? ' / ' + clock(d) : '');
   if (!seeking && d) $('#mSeek').value = Math.round((t / d) * 1000);
 }, 1000);
+// ---------- Kart oyunları (ses kanalında, çipli; sanal çip, gerçek para yok) ----------
+// Kartları ve sırayı sunucu yönetir; burada sadece sunucunun gönderdiği masa görünümü çizilir.
+const chipFmt = (n) => Number(n || 0).toLocaleString('tr-TR');
+const GAME_TR = { blackjack: 'Blackjack', poker: 'Poker (Texas Hold\'em)', okey: '101 Okey' };
+function myChips() { const u = state.users.find((x) => x.id === me.id); return u ? u.chips || 0 : 0; }
+function cardEl(c, small) {
+  if (!c || c === '??') return el('span', 'card back');
+  const r = c[0] === 'T' ? '10' : c[0], s = c.slice(1);
+  const d = el('span', 'card' + (s === '♥' || s === '♦' ? ' red' : ''), r + s);
+  void small; return d;
+}
+function gBtn(text, fn, primary) { const b = el('button', primary ? 'btn' : '', text); b.type = 'button'; b.onclick = fn; return b; }
+const gEmit = (ev, arg) => socket && socket.emit(ev, arg);
+function secsLeft(dl) { return dl ? Math.max(0, Math.ceil((dl - Date.now()) / 1000)) : 0; }
+function renderGame() {
+  const box = $('#game');
+  box.hidden = !(gameOpen && myVoice);
+  clearTimeout(gameTimer);
+  if (box.hidden) return;
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { gameTimer = setTimeout(renderGame, 1000); return; } // yazarken bozma
+  if (okDrag) { gameTimer = setTimeout(renderGame, 400); return; } // taş sürüklerken bozma
+  const g = gameSt;
+  const head = el('div', 'ghead');
+  head.append(el('b', '', g ? '🃏 ' + GAME_TR[g.kind] : '🃏 Oyunlar'), ...(g && g.kind === 'okey' ? [] : [el('span', 'gchips', '● ' + chipFmt(myChips()) + ' çip')]), el('span', 'sp'));
+  if (g && !['play', 'pre', 'flop', 'turn', 'river'].includes(g.phase) && !(g.kind === 'okey' && g.phase === 'play')) head.append(gBtn('Masayı kapat', () => gEmit('gameClose')));
+  head.append(gBtn('Paneli gizle', () => { gameOpen = false; renderGame(); }));
+  const parts = [head];
+  if (!g) {
+    const pick = el('div', 'gpick');
+    const opt = (kind, title, sub) => { const b = el('button', '', title); b.type = 'button'; b.append(el('small', '', sub)); b.onclick = () => gEmit('gameOpen', kind); return b; };
+    pick.append(opt('blackjack', 'Blackjack', 'Krupiyeye karşı 21. Herkes kendi bahsini koyar.'), opt('poker', 'Poker', 'Texas Hold\'em, 2–8 kişi. Kör bahis 10 / 20.'), opt('okey', '101 Okey', '2–4 kişi, çipsiz. El sayısını seçin; her elin puanı tutulur, en az puan kazanır.'));
+    parts.push(pick, el('div', 'gnote', 'Kanaldaki herkes masayı görür ve oturabilir. Çipler sanaldır; herkes ' + '1.000 çiple başlar, çip sadece kurucu tarafından verilir.'));
+  } else parts.push(g.kind === 'poker' ? pokerView(g) : g.kind === 'okey' ? okeyView(g) : bjView(g));
+  box.replaceChildren(...parts);
+  if (g && g.deadline) gameTimer = setTimeout(renderGame, 1000); // geri sayım
+}
+function seatBox(s, g, extra) {
+  const d = el('div', 'gseat' + (g.turn === s.uid ? ' turn' : '') + (s.st === 'fold' || s.st === 'out' ? ' fold' : ''));
+  const nm = el('b', '', s.name + (s.uid === me.uid ? ' (sen)' : '') + (g.button === s.uid ? ' Ⓓ' : ''));
+  const cards = el('div', 'cards'); for (const c of (s.hand || s.cards || [])) cards.append(cardEl(c, true));
+  d.append(nm, cards);
+  for (const x of extra) if (x) d.append(x);
+  return d;
+}
+function bjView(g) {
+  const felt = el('div', 'gfelt'), meS = g.seats.find((s) => s.uid === me.uid);
+  const dr = el('div', 'grow'); dr.append(el('b', '', 'Krupiye')); for (const c of g.dealer) dr.append(cardEl(c)); if (g.dealer.length) dr.append(el('span', 'gnote', '(' + g.dealerValue + (g.phase === 'play' ? '+' : '') + ')'));
+  felt.append(dr);
+  const seats = el('div', 'gseats');
+  for (const s of g.seats) {
+    const res = s.result ? el('div', s.net > 0 ? 'gwin' : s.net < 0 ? 'glose' : '', s.result + (s.net ? ' (' + (s.net > 0 ? '+' : '') + chipFmt(s.net) + ')' : '')) : null;
+    const info = el('div', 'gnote', (s.hand.length ? 'Toplam ' + s.value + ' · ' : '') + (s.bet ? 'Bahis ' + chipFmt(s.bet) : g.phase === 'play' ? 'Bu eli izliyor' : 'Bahis bekleniyor'));
+    seats.append(seatBox(s, g, [info, g.turn === s.uid ? el('div', 'gnote', '⏳ ' + secsLeft(g.deadline) + ' sn') : null, res]));
+  }
+  if (!g.seats.length) seats.append(el('div', 'gnote', 'Masada kimse yok.'));
+  felt.append(seats);
+  const ctl = el('div', 'gctl');
+  if (!meS) ctl.append(gBtn('Masaya otur', () => gEmit('gameSit'), true));
+  else if (g.phase === 'play') {
+    if (g.turn === me.uid) { ctl.append(gBtn('Kart çek', () => gEmit('gameAct', { a: 'hit' }), true), gBtn('Dur', () => gEmit('gameAct', { a: 'stand' }))); if (g.me.canDouble) ctl.append(gBtn('İkiye katla', () => gEmit('gameAct', { a: 'double' }))); }
+    else ctl.append(el('span', 'gnote', g.turn ? 'Sıra: ' + (g.seats.find((s) => s.uid === g.turn) || {}).name : ''));
+  } else {
+    const inp = el('input'); inp.type = 'number'; inp.min = 10; inp.step = 10; inp.value = meS.bet || meS.last || 50; inp.setAttribute('aria-label', 'Bahis');
+    const put = () => gEmit('gameBet', Number(inp.value));
+    inp.onkeydown = (e) => { if (e.key === 'Enter') put(); };
+    ctl.append(el('span', '', 'Bahis:'), inp, gBtn(meS.bet && g.phase === 'bet' ? 'Bahsi değiştir' : 'Bahis koy', put));
+    for (const n of [50, 100, 500]) ctl.append(gBtn(String(n), () => gEmit('gameBet', n)));
+    ctl.append(gBtn('Kartları dağıt', () => gEmit('gameDeal'), true));
+  }
+  if (meS && g.phase !== 'play') ctl.append(gBtn('Masadan kalk', () => gEmit('gameLeave')));
+  return wrap(felt, ctl);
+}
+function pokerView(g) {
+  const felt = el('div', 'gfelt'), meS = g.seats.find((s) => s.uid === me.uid), live = ['pre', 'flop', 'turn', 'river'].includes(g.phase);
+  const board = el('div', 'grow'); board.append(el('b', '', 'Masa'));
+  for (let i = 0; i < 5; i++) board.append(g.board[i] ? cardEl(g.board[i]) : el('span', 'card empty'));
+  board.append(el('span', 'gchips', 'Pot: ' + chipFmt(g.pot)));
+  felt.append(board);
+  if (g.phase === 'done' && g.results) {
+    const r = g.results;
+    const txt = r.wins.map((w) => { const h = r.hands.find((x) => x.uid === w.uid); return w.name + ' kazandı: ' + chipFmt(w.amount) + (h ? ' (' + h.name + ')' : ''); }).join(' · ');
+    felt.append(el('div', 'gwin', txt + ' — sonraki el ' + secsLeft(g.deadline) + ' sn sonra'));
+  }
+  const ST = { fold: 'Çekildi', allin: 'Hepsini koydu', out: 'Bu eli izliyor' };
+  const seats = el('div', 'gseats');
+  for (const s of g.seats) {
+    const h = g.results && g.results.hands.find((x) => x.uid === s.uid);
+    seats.append(seatBox(s, g, [
+      el('div', 'gnote', 'Çip: ' + chipFmt(s.stack) + (s.bet ? ' · Bu tur: ' + chipFmt(s.bet) : '') + (ST[s.st] && (live || s.st === 'out') ? ' · ' + ST[s.st] : '')),
+      h ? el('div', 'gnote', h.name) : null,
+      g.turn === s.uid ? el('div', 'gnote', '⏳ ' + secsLeft(g.deadline) + ' sn') : null,
+    ]));
+  }
+  if (!g.seats.length) seats.append(el('div', 'gnote', 'Masada kimse yok.'));
+  felt.append(seats);
+  const ctl = el('div', 'gctl');
+  if (!meS) ctl.append(gBtn('Masaya otur', () => gEmit('gameSit'), true));
+  else if (live && g.turn === me.uid) {
+    const m = g.me;
+    ctl.append(gBtn('Çekil', () => gEmit('gameAct', { a: 'fold' })));
+    ctl.append(m.toCall > 0 ? gBtn('Gör (' + chipFmt(m.toCall) + ')', () => gEmit('gameAct', { a: 'call' }), true) : gBtn('Kontrol', () => gEmit('gameAct', { a: 'check' }), true));
+    if (m.free > m.toCall) {
+      const inp = el('input'); inp.type = 'number'; inp.min = m.minTo; inp.step = g.bb; inp.value = Math.min(m.minTo, m.myBet + m.free); inp.setAttribute('aria-label', 'Artırma');
+      ctl.append(inp, gBtn(m.curBet ? 'Artır' : 'Bahis aç', () => gEmit('gameAct', { a: 'raise', amount: Number(inp.value) })));
+    }
+    ctl.append(gBtn('Hepsini koy (' + chipFmt(m.free) + ')', () => gEmit('gameAct', { a: 'allin' })));
+  } else if (live) ctl.append(el('span', 'gnote', g.turn ? 'Sıra: ' + (g.seats.find((s) => s.uid === g.turn) || {}).name : ''));
+  else if (g.phase === 'wait') ctl.append(gBtn('Eli başlat', () => gEmit('gameDeal'), true), el('span', 'gnote', 'En az 2 oyuncu gerekir.'));
+  if (meS) ctl.append(gBtn('Masadan kalk', () => { if (!live || meS.st === 'fold' || meS.st === 'out' || confirm('El sürüyor. Kalkarsan elin çekilir, ortaya koyduğun çip gider. Kalkılsın mı?')) gEmit('gameLeave'); }));
+  return wrap(felt, ctl);
+}
+// --- 101 Okey ---
+// Istakadaki sıra sadece bu cihazda tutulur (sürükleyerek ya da Seri/Çift diz ile düzenlenir).
+// Açmadan önce seçilen taşlar "per ayır" ile bir kenara konur; sunucu değerlerini hesaplar, toplam 101'i geçince "Elini aç".
+let okOrder = [], okSel = new Set(), okStage = [], okStageRes = [], okDrag = null, okHandKey = '';
+const OKC = { r: '#d23a32', k: '#1d1d1d', b: '#1f62c9', y: '#c98a00' }, OKN = { r: 'kırmızı', k: 'siyah', b: 'mavi', y: 'sarı', f: 'sahte okey' };
+function tileEl(t, g, small) {
+  const wild = g.okey && t.c === g.okey.c && t.n === g.okey.n;
+  const d = el('span', 'tile' + (small ? ' sm' : '') + (wild ? ' wild' : ''), t.c === 'f' ? '★' : String(t.n));
+  d.style.color = t.c === 'f' ? '#2a8a4a' : OKC[t.c];
+  d.title = t.c === 'f' ? 'Sahte okey (' + OKN[g.okey.c] + ' ' + g.okey.n + ' sayılır)' : OKN[t.c] + ' ' + t.n + (wild ? ' — OKEY' : '');
+  return d;
+}
+function okSync(hand) {
+  const ids = new Set(hand.map((t) => t.id)), key = [...ids].sort((a, b) => a - b).join();
+  if (key === okHandKey) return;
+  okHandKey = key;
+  okOrder = okOrder.filter((id) => ids.has(id)).concat(hand.map((t) => t.id).filter((id) => !okOrder.includes(id)));
+  for (const id of [...okSel]) if (!ids.has(id)) okSel.delete(id);
+  const before = okStage.length;
+  okStage = okStage.filter((grp) => grp.every((id) => ids.has(id)));
+  if (okStage.length !== before) okCheck();
+}
+function okCheck() {
+  if (!okStage.length) { okStageRes = []; return; }
+  socket.emit('okeyCheck', okStage, (r) => { okStageRes = r || []; renderGame(); });
+}
+function okSort(mode) {
+  const g = gameSt; if (!g) return;
+  const ok = g.okey, by = new Map(g.me.hand.map((t) => [t.id, t]));
+  const key = (t) => { const wild = t.c === ok.c && t.n === ok.n; const c = t.c === 'f' ? ok.c : t.c, n = t.c === 'f' ? ok.n : t.n; return wild ? [9, 99] : mode === 'pair' ? [n, 'rkby'.indexOf(c)] : ['rkby'.indexOf(c), n]; };
+  okOrder.sort((a, b) => { const x = key(by.get(a)), y = key(by.get(b)); return x[0] - y[0] || x[1] - y[1]; });
+  renderGame();
+}
+// Puan tablosu: her oyuncunun el el puanı ve toplamı (en az puan önde)
+function okScore(g) {
+  const m = g.match, tb = el('table', 'okscore'), hr = el('tr');
+  hr.append(el('th', '', 'Oyuncu'));
+  for (let i = 0; i < m.hands; i++) hr.append(el('th', '', (i + 1) + '. el'));
+  hr.append(el('th', '', 'Toplam'));
+  tb.append(hr);
+  const best = Math.min(...m.rows.map((r) => r.total));
+  for (const r of m.rows) {
+    const tr = el('tr');
+    tr.append(el('td', '', r.name + (r.uid === me.uid ? ' (sen)' : '')));
+    for (let i = 0; i < m.hands; i++) { const v = r.scores[i]; tr.append(el('td', v < 0 ? 'gwin' : '', v == null ? (i < m.played ? '–' : '') : String(v))); }
+    const tot = el('td', 'tot' + (m.played && r.total === best ? ' gwin' : ''), String(r.total)); tr.append(tot);
+    tb.append(tr);
+  }
+  const box = el('div', 'okscorebox'); box.append(tb); return box;
+}
+function okeyView(g) {
+  const felt = el('div', 'gfelt'), meS = g.seats.find((s) => s.uid === me.uid), live = g.phase === 'play', mine = live && g.turn === me.uid;
+  const nameOf = (uid) => (g.seats.find((s) => s.uid === uid) || {}).name || '?';
+  if (!live) { okStage = []; okStageRes = []; okSel.clear(); okHandKey = ''; } // yeni oyunda eski seçimler kalmasın
+  if (g.okey) {
+    const top = el('div', 'grow');
+    top.append(el('span', 'gnote', 'Gösterge'), tileEl(g.indicator, g, true), el('span', 'gnote', 'Okey'), tileEl({ c: g.okey.c, n: g.okey.n }, g, true), el('span', 'gnote', '· Ortada ' + g.pile + ' taş' + (g.match ? ' · El ' + Math.min(g.match.played + (live ? 1 : 0), g.match.hands) + '/' + g.match.hands : '')));
+    felt.append(top);
+  }
+  if (g.phase === 'done' && g.results) {
+    const r = g.results;
+    const how = [r.okey && 'okey atarak', r.hand && 'elden', r.pairs && 'çiftle'].filter(Boolean).join(', ');
+    const why = r.winner ? r.winner.name + ' ' + r.no + '. eli bitirdi' + (how ? ' (' + how + ')' : '') + ' — 101 silindi' + (r.mult > 1 ? ', cezalar ×' + r.mult : '') : r.why === 'left' ? r.no + '. el bitti: oyuncular kalktı' : r.no + '. el bitti: orta tükendi, kimse bitiremedi';
+    felt.append(el('div', 'gwin', (r.winner ? '🏆 ' : '') + why));
+    felt.append(el('div', 'gnote', 'Bu el: ' + r.scores.map((x) => x.name + ' ' + (x.score > 0 ? '+' : '') + x.score + ' (' + x.detail + ')').join(' · ')));
+    if (r.over) felt.append(el('div', 'gwin', '🏁 Maç bitti! Kazanan: ' + r.champions.join(', ') + ' (en az puan)'));
+  }
+  if (live && g.lastFine) { const lf = g.lastFine; felt.append(el('div', 'glose', '⚠ ' + (lf.why === 'took' ? lf.name + ' attığı taşı ' + lf.by + ' kişisine aldırıp açtırdı: ' + lf.points + ' ceza puanı yazıldı.' : lf.why === 'okey' ? lf.by + ' masadaki okeyi aldı: okeyi koyan ' + lf.name + ' kişisine 101 ceza yazıldı.' : lf.name + ' işlek taş attı: 101 ceza puanı yazıldı.'))); }
+  // Masadaki perler
+  const canAdd = mine && g.step === 'play' && g.me.canAdd && okSel.size > 0;
+  if (g.melds.length) {
+    const ms = el('div', 'okmelds');
+    for (const m of g.melds) {
+      const d = el('div', 'okmeld' + (canAdd && !m.pair ? ' can' : ''));
+      d.append(el('span', 'who', nameOf(m.uid)));
+      for (const t of m.tiles) d.append(tileEl(t, g, true));
+      if (canAdd && !m.pair) { d.title = 'Seçtiğin taşları bu pere işle'; d.onclick = () => { gEmit('gameAct', { a: 'add', meld: m.id, tiles: [...okSel] }); okSel.clear(); }; }
+      if (canAdd && !m.pair && okSel.size === 1 && m.tiles.some((x) => x.c === g.okey.c && x.n === g.okey.n)) {
+        const sw = gBtn('⇄ Okeyi al', (e) => { e.stopPropagation(); gEmit('gameAct', { a: 'swap', meld: m.id, tile: [...okSel][0] }); okSel.clear(); });
+        sw.title = 'Seçtiğin taş okeyin yerini tutuyorsa onu pere koyar, okeyi alırsın. Okeyi o pere koyan 101 ceza yer.'; sw.style.padding = '3px 8px'; sw.style.marginLeft = '4px'; d.append(sw);
+      }
+      ms.append(d);
+    }
+    felt.append(ms);
+  }
+  // Oyuncular: taş sayısı, açtı mı, son attığı taş
+  const seats = el('div', 'gseats');
+  for (const s of g.seats) {
+    const d = el('div', 'gseat' + (g.turn === s.uid ? ' turn' : '') + (s.left || (live && !s.playing) ? ' fold' : ''));
+    d.append(el('b', '', s.name + (s.uid === me.uid ? ' (sen)' : '')));
+    d.append(el('div', 'gnote', s.left ? 'Kalktı' : live && !s.playing ? 'Bu oyunu izliyor' : (live ? s.count + ' taş · ' : '') + (s.opened ? (s.pairs ? s.opened + ' çiftle açtı' : s.opened + ' ile açtı') : live ? 'Açmadı' : 'Toplam: ' + (((g.match && g.match.rows.find((x) => x.uid === s.uid)) || {}).total || 0)) + (live && s.fines ? ' · ' + s.fines + ' ceza' : '')));
+    if (s.discard) { const row = el('div', 'grow'); row.append(el('span', 'gnote', 'Attığı:'), tileEl(s.discard, g, true)); d.append(row); }
+    if (g.turn === s.uid) d.append(el('div', 'gnote', '⏳ ' + secsLeft(g.deadline) + ' sn'));
+    seats.append(d);
+  }
+  if (!g.seats.length) seats.append(el('div', 'gnote', 'Masada kimse yok.'));
+  felt.append(seats);
+  const parts = [felt];
+  // Istaka
+  if (meS && live && meS.playing) {
+    okSync(g.me.hand);
+    const by = new Map(g.me.hand.map((t) => [t.id, t])), staged = new Set(okStage.flat());
+    if (okStage.length) {
+      const st = el('div', 'okstage'); let total = 0;
+      okStage.forEach((grp, i) => {
+        const r = okStageRes[i] || {}, d = el('div', 'okmeld');
+        for (const id of grp) d.append(tileEl(by.get(id), g, true));
+        d.append(r.err ? el('span', 'bad', '✗') : el('span', 'val', r.kind === 'pair' ? 'çift' : r.value != null ? '= ' + r.value : '…'));
+        const x = el('button', '', '✕'); x.type = 'button'; x.title = 'Geri al'; x.onclick = () => { okStage.splice(i, 1); okStageRes = []; okCheck(); renderGame(); };
+        d.append(x); st.append(d); total += r.value || 0;
+        if (r.err) d.title = r.err;
+      });
+      const allPairs = okStage.every((grp) => grp.length === 2), okAll = okStageRes.length === okStage.length && okStageRes.every((r) => !r.err);
+      st.append(el('b', '', allPairs ? okStage.length + ' çift (5 gerekir)' : 'Toplam: ' + total + ' (101 gerekir)'));
+      if (mine && g.step === 'play' && okAll && (allPairs ? okStage.length >= 5 : total >= 101)) st.append(gBtn(allPairs ? 'Çiftle aç' : 'Elini aç (' + total + ')', () => gEmit('gameAct', { a: 'open', melds: okStage }), true));
+      parts.push(st);
+    }
+    const rack = el('div', 'rack');
+    for (const id of okOrder) {
+      if (staged.has(id) || !by.has(id)) continue;
+      const t = by.get(id), d = tileEl(t, g);
+      d.dataset.tid = id;
+      if (okSel.has(id)) d.classList.add('sel');
+      if (g.me.drawn === id) d.classList.add('new');
+      if (g.me.took === id) d.classList.add('took');
+      if ((g.me.islek || []).includes(id)) d.title += ' — işlek: masadaki bir pere işlenebilir';
+      d.onpointerdown = (e) => { okDrag = { id, x: e.clientX, y: e.clientY, moved: false }; try { d.setPointerCapture(e.pointerId); } catch {} };
+      d.onpointermove = (e) => {
+        if (!okDrag || okDrag.id !== id) return;
+        if (!okDrag.moved && Math.hypot(e.clientX - okDrag.x, e.clientY - okDrag.y) > 8) { okDrag.moved = true; d.classList.add('drag'); }
+        if (okDrag.moved) d.style.transform = 'translate(' + (e.clientX - okDrag.x) + 'px,' + (e.clientY - okDrag.y) + 'px)';
+      };
+      d.onpointerup = (e) => {
+        const dr = okDrag; okDrag = null;
+        if (!dr || dr.id !== id) return;
+        if (!dr.moved) { if (okSel.has(id)) okSel.delete(id); else okSel.add(id); renderGame(); return; }
+        d.style.visibility = 'hidden';
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        d.style.visibility = '';
+        const tgt = under && under.closest('[data-tid]');
+        okOrder = okOrder.filter((x) => x !== id);
+        if (tgt && Number(tgt.dataset.tid) !== id) { const r = tgt.getBoundingClientRect(), at = okOrder.indexOf(Number(tgt.dataset.tid)); okOrder.splice(e.clientX > r.left + r.width / 2 ? at + 1 : at, 0, id); }
+        else okOrder.push(id);
+        renderGame();
+      };
+      d.onpointercancel = () => { okDrag = null; renderGame(); };
+      rack.append(d);
+    }
+    parts.push(rack);
+  }
+  if (g.match && g.match.rows.length) parts.push(okScore(g));
+  // Düğmeler
+  const ctl = el('div', 'gctl');
+  if (!meS) ctl.append(gBtn('Masaya otur', () => gEmit('gameSit'), true));
+  else if (live && meS.playing) {
+    if (mine && g.step === 'draw') {
+      ctl.append(gBtn('Ortadan çek', () => gEmit('gameAct', { a: 'draw', from: 'pile' }), true));
+      if (g.me.canTake) { const prev = g.seats.find((s) => s.uid === g.lastDiscard); ctl.append(gBtn('Önceki taşı al' + (prev && prev.discard ? ' (' + (prev.discard.c === 'f' ? '★' : prev.discard.n) + ')' : ''), () => gEmit('gameAct', { a: 'draw', from: 'discard' }))); }
+    } else if (mine) {
+      if (okSel.size === 1) ctl.append(gBtn('Seçili taşı at', () => {
+        const id = [...okSel][0];
+        if ((g.me.islek || []).includes(id) && g.me.hand.length > 1 && !confirm('Bu taş masadaki bir pere işlenebiliyor (işlek taş). Atarsan 101 ceza puanı yazılır. Yine de atılsın mı?')) return;
+        gEmit('gameAct', { a: 'discard', tile: id }); okSel.clear();
+      }, true));
+      if (g.me.took) ctl.append(gBtn('Aldığım taşı geri koy', () => gEmit('gameAct', { a: 'undo' })));
+    } else ctl.append(el('span', 'gnote', 'Sıra: ' + nameOf(g.turn)));
+    if (!g.me.opened && okSel.size >= 2) ctl.append(gBtn('Seçilenleri per ayır', () => { okStage.push(okOrder.filter((id) => okSel.has(id))); okSel.clear(); okCheck(); renderGame(); }));
+    if (g.me.opened && mine && g.step === 'play' && okSel.size >= (g.me.pairs ? 2 : 3)) ctl.append(gBtn('Seçilenleri masaya koy', () => { gEmit('gameAct', { a: 'meld', tiles: okOrder.filter((id) => okSel.has(id)) }); okSel.clear(); }));
+    ctl.append(gBtn('Seri diz', () => okSort('run')), gBtn('Çift diz', () => okSort('pair')));
+    if (okSel.size) ctl.append(gBtn('Seçimi bırak', () => { okSel.clear(); renderGame(); }));
+  } else if (!live) {
+    const m = g.match;
+    if (m && m.played < m.hands) ctl.append(gBtn('Sonraki eli dağıt (' + (m.played + 1) + '/' + m.hands + ')', () => gEmit('gameDeal'), true));
+    else {
+      const inp = el('input'); inp.type = 'number'; inp.min = 1; inp.max = 50; inp.step = 1; inp.value = (m && m.hands) || 5; inp.setAttribute('aria-label', 'El sayısı');
+      ctl.append(el('span', '', 'El sayısı:'), inp, gBtn(m ? 'Yeni maç başlat' : 'Maçı başlat', () => gEmit('gameDeal', Number(inp.value)), true), el('span', 'gnote', '2–4 oyuncu'));
+    }
+  }
+  if (meS) ctl.append(gBtn('Masadan kalk', () => { if (!live || !meS.playing || confirm('El sürüyor. Kalkarsan bu ele 202 ceza yazılır. Kalkılsın mı?')) gEmit('gameLeave'); }));
+  parts.push(ctl);
+  if (live && meS && meS.playing) {
+    const tip = !g.me.opened ? 'Taşa dokun: seç · Sürükle: yerini değiştir · Seçtiklerini "per ayır" ile kenara koy; toplam 101 (ya da 5 çift) olunca elini aç.' : g.me.canAdd ? 'Taş seçip masadaki bir pere dokunarak işleyebilirsin.' : 'Elini açtın; bir sonraki turdan itibaren masadaki perlere taş işleyebilirsin.';
+    parts.push(el('div', 'gnote', tip));
+  }
+  return wrap(...parts);
+}
+function wrap(...xs) { const d = el('div', 'col'); d.style.gap = '10px'; d.append(...xs); return d; }
+$('#btnGame').onclick = () => { if (!myVoice) return toast('Önce bir ses kanalına gir.'); gameOpen = !gameOpen; if (gameOpen) gEmit('gameGet'); renderGame(); };
+
 $('#btnMedia').onclick = () => { mediaOpen = !mediaOpen; mediaMini = false; renderMedia(); if (mediaOpen) $('#mUrl').focus(); };
 $('#mMini').onclick = () => { mediaMini = !mediaMini; renderMedia(); };
 $('#mMode').onclick = () => { cfg.mediaAudio = !cfg.mediaAudio; saveCfg(); renderMedia(); };
@@ -3583,6 +4018,59 @@ async function keepAwake(on) {
   } catch { wakeLock = null; }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && myVoice) keepAwake(true); });
+
+// --- "Aramadaymış gibi" (telefon / iPad): sesteyken tarayıcıya bunun bir sesli görüşme olduğunu söyle ---
+// iPhone/iPad: ses oturumu "konuş-dinle" (görüşme) türüne alınır; kilit ekranı / Denetim Merkezi'nde "Kulübe — kanal" görünür,
+// oradan mikrofon açılıp kapatılabilir ve kanaldan çıkılabilir (tarayıcı destekliyorsa).
+function callMode(on) {
+  try { if (navigator.audioSession) navigator.audioSession.type = on ? 'play-and-record' : 'auto'; } catch {}
+  const ms = navigator.mediaSession;
+  if (!ms) return;
+  const set = (a, fn) => { try { ms.setActionHandler(a, fn); } catch {} };
+  try {
+    if (on) {
+      ms.metadata = new MediaMetadata({ title: '🔊 ' + myVoice, artist: 'Kulübe — sesli sohbet', album: (state && state.name) || 'Kulübe', artwork: [{ src: '/simge/icon-192.png', sizes: '192x192', type: 'image/png' }] });
+      ms.playbackState = 'playing';
+      set('hangup', () => leaveVoice());
+      set('togglemicrophone', () => $('#btnMute').click());
+      set('pause', () => {}); set('play', () => {}); // "durdur"a basılınca görüşme kesilmesin
+      callMic();
+    } else {
+      ms.metadata = null; ms.playbackState = 'none';
+      for (const a of ['hangup', 'togglemicrophone', 'pause', 'play']) set(a, null);
+    }
+  } catch {}
+}
+function callMic() { try { navigator.mediaSession.setMicrophoneActive(!!myVoice && !muted); } catch {} }
+
+// Sekme değişip geri gelince / uygulamaya dönünce sesi kontrol et ve takılanı onar:
+// ses motorları askıya alındıysa aç, duran sesleri yeniden çal, mikrofon kesildiyse yeniden bağlan, sunucuya yeniden bağlan.
+let micMutedSince = 0, micSwapAt = 0, camMutedSince = 0;
+function fixAudio() {
+  if (!myVoice || !localStream || document.visibilityState !== 'visible') return;
+  wakeSocket();
+  for (const c of [audioCtx, localStream._ns && localStream._ns.ctx]) if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
+  for (const p of peers.values()) if (p.audio && p.audio.srcObject && p.audio.paused) p.audio.play().catch(() => {});
+  if (monitor && monitor.srcObject && monitor.paused && !monitor.muted) monitor.play().catch(() => {});
+  const t = micRaw(localStream);
+  if (micDead()) { recoverMic(true); micMutedSince = 0; }
+  else if (t && t.muted && touchUi()) { // telefon mikrofonu kesmiş (başka uygulama, arama, arka plan): kısa süre içinde açılmazsa yeniden al
+    if (!micMutedSince) micMutedSince = Date.now();
+    else if (Date.now() - micMutedSince > 1500 && !micFixing && Date.now() - micSwapAt > 20000) { micMutedSince = 0; micSwapAt = Date.now(); swapMic().then((ok) => ok && toast('Mikrofon yeniden açıldı.')); }
+  } else micMutedSince = 0;
+  // Kamera: arka planda kapandıysa yeniden aç; açık görünüp görüntü vermiyorsa (telefon durdurmuş) yenile
+  if (camAuto && !camStream) { camAuto = false; startCam().then(() => { if (camStream) toast('Kamera yeniden açıldı.'); }); }
+  const v = camStream && camStream.getVideoTracks()[0];
+  if (v && v.muted && touchUi()) {
+    if (!camMutedSince) camMutedSince = Date.now();
+    else if (Date.now() - camMutedSince > 1500) { camMutedSince = 0; stopCam(true); startCam(); }
+  } else camMutedSince = 0;
+  callMic();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { fixAudio(); setTimeout(fixAudio, 1800); } });
+addEventListener('pageshow', () => setTimeout(fixAudio, 300));
+addEventListener('focus', () => fixAudio());
+setInterval(fixAudio, 2500);
 
 // --- Oyun oynarken kasmasın: pencere arkadayken yayın görüntüsü alınmaz ---
 // Kulübe simge durumundayken ya da oyun üstünü kapatınca, arkadaşların yayınlarını çözmek ekran kartını ve işlemciyi oyundan çalar.
