@@ -660,10 +660,55 @@ function mediaNext(code, ch) {
 }
 // Kanal boşaldıysa (ya da silindiyse) oynatıcıyı kaldır
 function mediaGc(code, ch) {
+  gameSweep(code);
   if (!ch || !medias.has(mkey(code, ch))) return;
   for (const u of users.values()) if (u.server === code && u.voice === ch) return;
   medias.delete(mkey(code, ch));
 }
+
+// ---- Ses kanalında kart oyunları ve çipler ----
+// Her üyenin bir çip cüzdanı var (members[uid].chips; hiç oynamamışsa başlangıç çipi). Çip vermek sadece kurucunun işi.
+// Her ses kanalında bir masa olabilir; masaya sadece o kanaldakiler oturur. Kartları ve sırayı sunucu yönetir.
+const { GAMES } = require('./oyunlar');
+const CHIPS_START = Number(process.env.KULUBE_CHIPS_START) || 1000;
+const tables = new Map(); // "kod|kanal" -> masa
+const tkey = (code, ch) => code + '|' + ch;
+function chipsOf(code, uid) { const m = data.servers[code] && data.servers[code].members[uid]; return m ? (m.chips ?? CHIPS_START) : 0; }
+// El bitince kazanç/kayıp cüzdanlara işlenir
+function gamePay(code, t) {
+  const out = t.drain();
+  if (!out.length) return false;
+  const s = data.servers[code];
+  for (const { uid, net } of out) { const m = s.members[uid]; if (m) m.chips = Math.max(0, (m.chips ?? CHIPS_START) + net); }
+  save(code);
+  return true;
+}
+function gamePush(code, ch) {
+  const t = tables.get(tkey(code, ch));
+  for (const u of users.values()) if (u.server === code && u.voice === ch) io.to(u.id).emit('game', t ? t.view(u.uid) : null);
+}
+// Ses kanalından çıkan masadan kalkar; kanal boşalınca masa kalkar
+function gameSweep(code) {
+  for (const [k, t] of tables) {
+    const [c, ch] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
+    if (c !== code) continue;
+    const here = new Set([...users.values()].filter((u) => u.server === code && u.voice === ch).map((u) => u.uid));
+    for (const s of [...t.seats]) if (!here.has(s.uid)) t.leave(s.uid);
+    const paid = gamePay(code, t);
+    if (!here.size) tables.delete(k);
+    else gamePush(code, ch);
+    if (paid) broadcastState(code);
+  }
+}
+setInterval(() => {
+  const t0 = Date.now();
+  for (const [k, t] of tables) {
+    if (!t.tick(t0)) continue;
+    const code = k.slice(0, k.indexOf('|'));
+    if (gamePay(code, t)) broadcastState(code);
+    gamePush(code, k.slice(k.indexOf('|') + 1));
+  }
+}, 1000).unref();
 
 // ---- Çok izleyicili yayın: zincirleme aktarım planı ----
 // Yayıncı görüntüyü en fazla ROOT izleyiciye kendisi gönderir; diğer izleyicilere, görüntüyü zaten alan izleyiciler
@@ -676,6 +721,8 @@ const voiceTs = new Map(); // kullanıcı kimliği -> ses kanalına giriş zaman
 const sessions = new Map(); // devam anahtarı -> { user, socket, token, timer }: kısa kopmada aynı kişi olarak dönebilmek için
 const ends = new Map();     // bekleme süresindeki (bağlantısı kopmuş) kullanıcı kimliği -> hemen çıkaran işlev
 const GRACE = Number(process.env.KULUBE_GRACE_MS) || 60000; // kopan kişi bu kadar süre "hâlâ burada" sayılır
+// Telefon/iPad: başka uygulamaya ya da sekmeye geçince tarayıcı bağlantıyı askıya alır; dönene kadar daha uzun bekle
+const GRACE_MOBILE = Number(process.env.KULUBE_GRACE_MOBILE_MS) || 180000;
 function relayPlan(online) {
   const plan = {};
   for (const s of online) {
@@ -704,11 +751,11 @@ function publicState(code) {
     sounds: s.sounds.map((x) => ({ id: x.id, name: x.name, uid: x.uid })),
     relay: relayPlan(online),
     // chMuted: bulunduğu ses kanalında sadece yetkililer konuşabiliyor
-    users: online.map((u) => ({ ...u, chMuted: !!u.voice && s.perms['v:' + u.voice] === 'staff' && !can(u, 'locked') })),
+    users: online.map((u) => ({ ...u, chips: chipsOf(code, u.uid), chMuted: !!u.voice && s.perms['v:' + u.voice] === 'staff' && !can(u, 'locked') })),
     // çevrimdışı üyeler (en son görülen 100 kişi)
     members: Object.entries(s.members).filter(([uid]) => !here.has(uid) && !s.bans[uid])
       .sort((a, b) => (b[1].seen || 0) - (a[1].seen || 0)).slice(0, 100)
-      .map(([uid, m]) => ({ uid, name: m.name, color: colorOf(s, m, m.name), role: uid === s.owner ? 'owner' : roleOf(s, m, false), roles: m.roles || [], perms: permsOf(s, m, uid === s.owner ? 'owner' : roleOf(s, m, false)), av: m.av || null })),
+      .map(([uid, m]) => ({ uid, name: m.name, chips: m.chips ?? CHIPS_START, color: colorOf(s, m, m.name), role: uid === s.owner ? 'owner' : roleOf(s, m, false), roles: m.roles || [], perms: permsOf(s, m, uid === s.owner ? 'owner' : roleOf(s, m, false)), av: m.av || null })),
   };
 }
 function broadcastState(code) {
@@ -1092,6 +1139,8 @@ io.on('connection', (socket) => {
     update();
     if (typeof cb === 'function') cb(others); // yeni gelen, odadakilerle bağlantıyı kendisi başlatır
     socket.emit('media', { channel, state: medias.get(mkey(code, channel)) || null, now: Date.now() });
+    const gt = tables.get(tkey(code, channel));
+    socket.emit('game', gt ? gt.view(uid) : null); // kanalda masa varsa yeni gelen de görsün
   });
 
   socket.on('voiceLeave', () => {
@@ -1102,6 +1151,57 @@ io.on('connection', (socket) => {
     voiceTs.delete(user.id);
     mediaGc(code, before);
     update();
+  });
+
+  // --- Kart oyunları ---
+  // Masa, kişinin bulunduğu ses kanalınındır. Her hamleden sonra el bittiyse çipler işlenir ve masadakilere yeni görünüm gider.
+  const gameDo = (fn) => {
+    if (!user.voice) return notice('Oyun oynamak için önce bir ses kanalına gir.');
+    const k = tkey(code, user.voice), t = tables.get(k);
+    if (!t) return notice('Bu kanalda masa yok.');
+    const err = fn(t);
+    if (err) notice(err);
+    if (gamePay(code, t)) update();
+    gamePush(code, user.voice);
+  };
+  socket.on('gameOpen', (kind) => {
+    if (!user.voice) return notice('Oyun oynamak için önce bir ses kanalına gir.');
+    if (guest) return notice('Oyun oynamak için kalıcı bir kimliğin olmalı; sayfayı yenileyip tekrar gir.');
+    const G2 = GAMES[kind]; if (!G2) return;
+    const k = tkey(code, user.voice), old = tables.get(k);
+    if (old && old.busy()) return notice('Masada el sürüyor; bitince değiştirilebilir.');
+    if (old) { for (const s of [...old.seats]) old.leave(s.uid); gamePay(code, old); }
+    const t = new G2({ wallet: (u) => chipsOf(code, u) });
+    tables.set(k, t);
+    t.sit(uid, user.name);
+    gamePush(code, user.voice);
+  });
+  socket.on('gameClose', () => {
+    if (!user.voice) return;
+    const k = tkey(code, user.voice), t = tables.get(k);
+    if (!t) return;
+    if (t.busy()) return notice('Masada el sürüyor; bitince kapatılabilir.');
+    for (const s of [...t.seats]) t.leave(s.uid);
+    gamePay(code, t); tables.delete(k); gamePush(code, user.voice);
+  });
+  socket.on('gameGet', () => { if (user.voice) socket.emit('game', tables.has(tkey(code, user.voice)) ? tables.get(tkey(code, user.voice)).view(uid) : null); });
+  socket.on('gameSit', () => gameDo((t) => (guest ? 'Misafir olarak oynanamaz.' : t.sit(uid, user.name))));
+  socket.on('gameLeave', () => gameDo((t) => t.leave(uid)));
+  socket.on('gameBet', (n) => gameDo((t) => (t.bet ? t.bet(uid, Number(n)) : null)));
+  socket.on('gameDeal', (n) => gameDo((t) => (t.deal ? t.deal(uid) : t.start(uid, Number(n))))); // okey: n = giriş çipi
+  socket.on('gameAct', (p) => { p = p && typeof p === 'object' ? p : {}; gameDo((t) => t.act(uid, String(p.a || ''), Number(p.amount), p)); });
+  // Okey: açmadan önce ayrılan perlerin değerini sor (sadece kendi taşları)
+  socket.on('okeyCheck', (melds, cb) => { if (typeof cb !== 'function') return; const t = user.voice && tables.get(tkey(code, user.voice)); cb(t && t.check ? t.check(uid, melds) : []); });
+  // Çip ver / al: sadece kurucu (yardımcı yöneticiler veremez). Eksi sayı çip alır; çip sıfırın altına inmez.
+  socket.on('chipsGive', ({ uid: who, amount } = {}) => {
+    const m = srv.members[String(who || '')];
+    amount = Number(amount);
+    if (user.role !== 'owner' || !m || !Number.isInteger(amount) || !amount || Math.abs(amount) > 1e9) return;
+    const before = m.chips ?? CHIPS_START;
+    m.chips = Math.min(1e12, Math.max(0, before + amount));
+    log(amount > 0 ? 'cip-ver' : 'cip-al', m.name, Math.abs(amount) + ' çip');
+    save(code); update();
+    for (const [k] of tables) if (k.startsWith(code + '|')) gamePush(code, k.slice(code.length + 1));
   });
 
   // Ses kaydı başladı/bitti: kanaldaki herkes görsün (gizli kayıt olmasın)
@@ -1328,7 +1428,7 @@ io.on('connection', (socket) => {
     // Kendi çıktı (uygulamayı kapattı, sunucu değiştirdi) ya da atıldı: hemen çık. İnternet koptu: bir süre bekle, dönerse hiç çıkmamış olur.
     if (guest || socket.data.kicked || socket.data.bye || reason === 'client namespace disconnect' || reason === 'server namespace disconnect' || reason === 'server shutting down') return finish();
     sess.socket = null;
-    sess.timer = setTimeout(finish, GRACE);
+    sess.timer = setTimeout(finish, (socket.handshake.auth || {}).mobile === true ? Math.max(GRACE, GRACE_MOBILE) : GRACE);
     ends.set(user.id, finish);
   });
 });
